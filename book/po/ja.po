@@ -19665,6 +19665,42 @@ msgstr ""
 "に実装を調整してください。"
 
 #: src/07_appendix/02_semantic_error.md:135
+msgid "incompatible_assignment"
+msgstr "incompatible_assignment"
+
+#: src/07_appendix/02_semantic_error.md:137
+msgid ""
+"This error is reported when the source type is incompatible with the "
+"destination of an assignment or port connection. For example, an unpacked "
+"array `arr: logic<8> [4]` cannot directly drive a packed port of type "
+"`logic<4, 8>`, even though both contain 32 bits."
+msgstr ""
+"このエラーは、代入やポート接続で代入元と代入先の型に互換性がない場合に報告さ"
+"れます。例えば、unpacked 配列 `arr: logic<8> [4]` を packed 型 `logic<4, 8>` "
+"のポートに直接接続することはできません。どちらも合計 32 ビットですが、配列の"
+"構造が異なります。"
+
+#: src/07_appendix/02_semantic_error.md:142
+msgid ""
+"Use the same array type on both sides, or concatenate the elements "
+"explicitly. For example, `{arr[3], arr[2], arr[1], arr[0]}` places `arr[0]` "
+"in the least significant eight bits of the packed port."
+msgstr ""
+"両側の配列の型をそろえるか、要素を明示的に連結してください。例えば、"
+"`{arr[3], arr[2], arr[1], arr[0]}` と書くと、`arr[0]` がポートの下位 8 ビット"
+"に対応します。"
+
+#: src/07_appendix/02_semantic_error.md:146
+msgid ""
+"An array of instances can receive one element per instance. If `Leaf` declares "
+"`p: input logic<8>`, then `inst u: Leaf [4] (p: arr);` connects each `arr[i]` "
+"to port `p` of instance `u[i]`."
+msgstr ""
+"インスタンス配列には、各インスタンスに 1 要素ずつ渡すこともできます。"
+"`Leaf` が `p: input logic<8>` を宣言している場合、`inst u: Leaf [4] (p: arr);` "
+"と書くと、各 `arr[i]` がインスタンス `u[i]` のポート `p` に接続されます。"
+
+#: src/07_appendix/02_semantic_error.md:150
 msgid "infinite_recursion"
 msgstr "infinite_recursion"
 
@@ -20933,15 +20969,35 @@ msgid ""
 msgstr ""
 "この警告は、ビット選択や範囲選択が無効（範囲外など）な場合に報告されます。"
 
-#: src/07_appendix/02_semantic_error.md:665
+#: src/07_appendix/02_semantic_error.md:680
 msgid "mismatch_assignment"
 msgstr "mismatch_assignment"
 
-#: src/07_appendix/02_semantic_error.md:667
+#: src/07_appendix/02_semantic_error.md:682
 msgid ""
-"This warning is reported when the source and destination types of an "
-"assignment do not match."
-msgstr "この警告は、代入の元と先の型が一致しない場合に報告されます。"
+"This warning is reported for implicit conversions such as a change in bit "
+"width or a conversion from a 4-state type to a 2-state type. For example, "
+"assigning `logic<8>` to `bit<8>` converts `X` and `Z` to zero. A port "
+"connection can also truncate or extend a value. For an output port, the "
+"value flows from the child port to the signal in the parent."
+msgstr ""
+"この警告は、ビット幅の変更や 4 値型から 2 値型への変換など、暗黙の変換が行わ"
+"れる場合に報告されます。例えば、`logic<8>` から `bit<8>` への代入では `X` と "
+"`Z` がゼロに変換されます。ポート接続では値が切り詰められたり拡張されたりする"
+"こともあります。出力ポートでは、子モジュールのポートから親モジュールの信号へ"
+"値が渡ります。"
+
+#: src/07_appendix/02_semantic_error.md:688
+msgid ""
+"Check the types and widths on both sides and make the conversion explicit "
+"where possible. This warning allows `veryl build` to generate SystemVerilog. "
+"For incompatible array shapes, see [`incompatible_assignment`]"
+"(#incompatible_assignment)."
+msgstr ""
+"両側の型とビット幅を確認してください。意図した変換であれば、可能な限り明示し"
+"てください。この警告が出ても `veryl build` は SystemVerilog を生成できます。"
+"配列の形状が合わない場合は [`incompatible_assignment`]"
+"(#incompatible_assignment) を参照してください。"
 
 #: src/07_appendix/02_semantic_error.md:670
 msgid "mismatch_function_arg"

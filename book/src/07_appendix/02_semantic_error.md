@@ -132,6 +132,21 @@ This error is reported when a module / interface / package marked `for {proto}` 
 not satisfy the prototype's contract. Adjust the implementation so that it matches the
 prototype.
 
+### incompatible_assignment
+
+This error is reported when the source type is incompatible with the destination
+of an assignment or port connection. For example, an unpacked array
+`arr: logic<8> [4]` cannot directly drive a packed port of type `logic<4, 8>`,
+even though both contain 32 bits.
+
+Use the same array type on both sides, or concatenate the elements explicitly.
+For example, `{arr[3], arr[2], arr[1], arr[0]}` places `arr[0]` in the least
+significant eight bits of the packed port.
+
+An array of instances can receive one element per instance. If `Leaf` declares
+`p: input logic<8>`, then `inst u: Leaf [4] (p: arr);` connects each `arr[i]`
+to port `p` of instance `u[i]`.
+
 ### infinite_recursion
 
 This error is reported when a module instantiates itself, directly or transitively,
@@ -664,8 +679,15 @@ This warning is reported when a bit / range select is invalid (e.g. out of bound
 
 ### mismatch_assignment
 
-This warning is reported when the source and destination types of an assignment do not
-match.
+This warning is reported for implicit conversions such as a change in bit width
+or a conversion from a 4-state type to a 2-state type.
+For example, assigning `logic<8>` to `bit<8>` converts `X` and `Z` to zero.
+A port connection can also truncate or extend a value. For an output port,
+the value flows from the child port to the signal in the parent.
+
+Check the types and widths on both sides and make the conversion explicit
+where possible. This warning allows `veryl build` to generate SystemVerilog.
+For incompatible array shapes, see [`incompatible_assignment`](#incompatible_assignment).
 
 ### mismatch_function_arg
 
