@@ -223,7 +223,7 @@ module ModuleB {
 }
 ```
 
-## `inline` Attribute
+## `inline` Attribute {#inline-attribute}
 
 If `inline` attribute is set to a function declared in an interface, calls of the function are replaced with its expression in the generated SystemVerilog.
 Function calls in hot paths can be a bottleneck of simulation on SystemVerilog simulators. This attribute is helpful for such case.
@@ -265,12 +265,12 @@ module ModuleA (
 
 The inlined expression is cast to the return type defined in a package which is generated for the interface, to keep the semantics of the function return.
 
-## `export` Attribute
+## `export` Attribute {#export-attribute}
 
 `export` attribute marks a package or an interface to be used from a user-defined component.
 Veryl describes the marked packages and interfaces, and a component imports them as Rust types (see [Types imported from Veryl](../13_integrated_test/02_writing_a_component.md#types-imported-from-veryl)).
 
-```veryl,playground
+```veryl
 #[export]
 package BusPkg {
     enum Mode: logic<2> {

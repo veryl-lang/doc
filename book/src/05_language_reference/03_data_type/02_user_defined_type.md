@@ -71,6 +71,28 @@ module A {
 }
 ```
 
+An `enum` is strongly typed like SystemVerilog.
+A value which is not of the same `enum` type, such as a `logic` value or a variant of another `enum`, can't be assigned to an `enum` variable without an explicit [type cast](../04_expression/10_type_cast.md).
+On the other hand, an `enum` value can be assigned to an integral variable as is.
+
+```veryl,playground
+module A (
+    i_a: input  logic<2>,
+    o_a: output logic<2>,
+) {
+    enum EnumA: logic<2> {
+        member_a,
+        member_b,
+    }
+
+    var a: EnumA;
+
+    // assign a = i_a; // error: mismatch_type
+    assign a   = i_a as EnumA;
+    assign o_a = a;
+}
+```
+
 <div class="warning">
 You can define `enum` data types within module and package declarations but not interface declarations.
 </div>

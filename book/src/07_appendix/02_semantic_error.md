@@ -194,10 +194,8 @@ for the enum (e.g. one-hot, gray).
 ### invalid_export
 
 This error is reported when [`export`](../05_language_reference/06_declaration/08_attribute.md#export-attribute)
-attribute is attached to something other than a package or an interface, when the
-project declares no `[[exports]]` entry in `Veryl.toml` to write the description into, or
-when the marked package or interface doesn't satisfy the conditions to be exported (e.g. it
-has parameters, it refers to a package without `export` attribute, or it contains a union).
+attribute is attached to something other than a package or an interface, or when the
+conditions to be exported are not satisfied.
 
 ### invalid_factor
 
@@ -312,6 +310,8 @@ Remove or relocate the statement.
 
 This error is reported when a `$tb::*` or `$comp::*` component is used outside a `#[test]`
 module. Move the usage inside a test module.
+It is also reported when a method of a `$comp::*` component or `$tb::runtime_args` is called
+outside an `initial` or `final` block.
 
 ### invalid_test
 
@@ -372,6 +372,9 @@ match the declaration.
 This error is reported when a value is used in a position that requires a different
 type. Examples include incompatible assignments and function arguments whose type does
 not match the parameter.
+An enum variable accepts only a value of the same enum type, so assigning a non-enum
+value or a value of another enum type also reports this error. Use an explicit cast
+(e.g. `x as EnumA`) if it is intended.
 
 ### missing_clock_domain
 
@@ -422,12 +425,9 @@ Add the `tri` modifier.
 ### mixed_clock_reset_struct_member
 
 This error is reported when a struct which has clock/reset members, nested structs
-included, has a member of another type. Members of different clock/reset kinds, such as
-`clock` and `clock_posedge`, or `clock` and `reset`, are also reported, while members of
-the same kind with different widths, such as `clock` and `clock<2>`, are allowed.
-This ensures that a bit select or a part select of the struct keeps the clock/reset kind.
-Make all members of the struct the same kind of clock/reset, or move the other members out
-of the struct.
+included, has a member of another type or of another clock/reset kind (e.g. `clock` and
+`clock_posedge`). Members of the same kind with different widths are allowed. Make all
+members the same kind of clock/reset, or move the other members out of the struct.
 
 ### mixed_function_argument
 

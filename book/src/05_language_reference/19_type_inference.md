@@ -64,7 +64,7 @@ For unsupported expressions,
 [type_inference_not_supported](../07_appendix/02_semantic_error.md#type_inference_not_supported)
 is reported. In both cases, an explicit type annotation resolves the error.
 
-## Generic Argument Inference
+## Generic Argument Inference {#generic-argument-inference}
 
 For generic functions, the actual generic arguments after `::<>` can be omitted when they
 can be inferred from the function arguments.

@@ -93,6 +93,20 @@ The `component_backend` field pins how verification components are executed:
 
 When unset, `veryl test` builds from source if cargo is available and falls back to a committed prebuilt wasm otherwise.
 
+### The `shared_modules` field
+
+The `shared_modules` field specifies modules whose instances share one schedule and one compiled code in the native simulator.
+It is worth it for a large module instantiated many times, such as a core of a multi-core design: the module is compiled once instead of once per instance, which shortens both the time to build the simulation model and the simulation run time.
+For a small design, however, the overhead at the boundary between the instances and their parent may make the simulation slower.
+
+```toml
+[test]
+shared_modules = ["Core", "Tile"]
+```
+
+A module which can't be shared falls back to the normal build with a warning.
+A warning is also reported if no test instantiates a listed module more than once.
+
 ## The `[test.verilator]` section
 
 This section contains configurations of test by Verilator.

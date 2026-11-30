@@ -130,7 +130,7 @@ veryl_sample_b = {github = "veryl-lang/veryl_sample", project = "veryl_sample", 
 
 In the above example, `veryl_sample_a` and `veryl_sample_b` are generated as different projects.
 
-## Git backend
+## Git backend {#git-backend}
 
 Veryl can fetch git-based dependencies through two different backends:
 

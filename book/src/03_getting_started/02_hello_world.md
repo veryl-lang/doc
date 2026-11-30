@@ -36,6 +36,13 @@ target = {type = "directory", path = "target"}
 
 The description of all configuration is [here](../06_development_environment/01_project_configuration.md).
 
+If you develop the project with an AI coding agent, `--agent` option also generates `AGENTS.md`, which describes the project layout and the development commands for the agent.
+`veryl init` also accepts `--agent`.
+
+```
+veryl new --agent hello
+```
+
 ## Write Code
 
 You can add source codes at an arbitrary position in the project directory.
