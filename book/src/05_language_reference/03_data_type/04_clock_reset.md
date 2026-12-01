@@ -110,6 +110,9 @@ module ModuleA (
 }
 ```
 
+The default clock and reset may belong to different clock domains.
+They are checked where an `always_ff` uses them, and `unsafe (cdc)` can suppress the check.
+
 ## Reset Value Literal
 
 `reset_active` and `reset_inactive` are literals to represent the active and inactive values of a reset.
