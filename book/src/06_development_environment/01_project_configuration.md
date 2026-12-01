@@ -18,6 +18,7 @@
 * [`[properties]`](01_project_configuration.md#the-properties-section) --- Project properties.
 * [`[dependencies]`](01_project_configuration.md#the-dependencies-section) --- Library dependencies.
 * [`[[components]]`](01_project_configuration.md#the-components-section) --- Verification component packages.
+* [`[[exports]]`](01_project_configuration.md#the-exports-section) --- Packages importing the types exported from Veryl.
 
 ## The `[project]` section {#the-project-section}
 
@@ -152,3 +153,8 @@ Available configurations is [here](./02_dependencies.md).
 
 A `[[components]]` entry registers a cargo package of verification components written in Rust.
 Available configurations is [here](../05_language_reference/13_integrated_test/02_writing_a_component.md).
+
+## The `[[exports]]` entries {#the-exports-section}
+
+An `[[exports]]` entry declares a cargo package which imports the packages and interfaces marked [`#[export]`](../05_language_reference/06_declaration/08_attribute.md#export-attribute).
+Available configurations is [here](../05_language_reference/13_integrated_test/02_writing_a_component.md#types-imported-from-veryl).
