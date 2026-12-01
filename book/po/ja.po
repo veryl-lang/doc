@@ -3028,10 +3028,124 @@ msgstr ""
 "ような SystemVerilog のシステム関数も使えます。"
 
 #: src/05_language_reference/04_expression/02_function_call.md:20
+msgid "System Function"
+msgstr "システム関数"
+
+#: src/05_language_reference/04_expression/02_function_call.md:22
+msgid ""
+"The following system tasks and functions of SystemVerilog (IEEE Std "
+"1800-2023 Clause 20 and 21) can be used, and they are emitted to "
+"SystemVerilog as is. Note that the native simulator supports only a part of "
+"them. In addition, `$assert` and `$assert_continue` are available for "
+"[native test](../13_integrated_test.md#native-test)."
+msgstr ""
+"以下の SystemVerilog のシステムタスクとシステム関数（IEEE Std 1800-2023 "
+"Clause 20 および 21）を使用でき、そのまま SystemVerilog に出力されます。ただ"
+"し、ネイティブシミュレータがサポートするのはその一部だけです。また、[ネイティ"
+"ブテスト](../13_integrated_test.md#native-test)用に `$assert` と `"
+"$assert_continue` も使用できます。"
+
+#: src/05_language_reference/04_expression/02_function_call.md:26
+msgid "Category"
+msgstr "分類"
+
+#: src/05_language_reference/04_expression/02_function_call.md:26
+msgid "Functions"
+msgstr "関数"
+
+#: src/05_language_reference/04_expression/02_function_call.md:28
+msgid "Simulation control system tasks"
+msgstr "シミュレーション制御"
+
+#: src/05_language_reference/04_expression/02_function_call.md:29
+msgid "Simulation time system functions"
+msgstr "シミュレーション時間"
+
+#: src/05_language_reference/04_expression/02_function_call.md:30
+msgid "Timescale system tasks and system functions"
+msgstr "タイムスケール"
+
+#: src/05_language_reference/04_expression/02_function_call.md:31
+msgid "Conversion functions"
+msgstr "変換"
+
+#: src/05_language_reference/04_expression/02_function_call.md:32
+msgid "Data query functions"
+msgstr "データ問い合わせ"
+
+#: src/05_language_reference/04_expression/02_function_call.md:33
+msgid "Array query functions"
+msgstr "配列問い合わせ"
+
+#: src/05_language_reference/04_expression/02_function_call.md:34
+msgid "Math functions"
+msgstr "数学関数"
+
+#: src/05_language_reference/04_expression/02_function_call.md:35
+msgid "Bit vector system functions"
+msgstr "ビットベクタ"
+
+#: src/05_language_reference/04_expression/02_function_call.md:36
+msgid "Severity system tasks"
+msgstr "重大度"
+
+#: src/05_language_reference/04_expression/02_function_call.md:37
+msgid "Assertion control system tasks"
+msgstr "アサーション制御"
+
+#: src/05_language_reference/04_expression/02_function_call.md:38
+msgid "Sampled value system functions"
+msgstr "サンプル値"
+
+#: src/05_language_reference/04_expression/02_function_call.md:39
+msgid "Built-in coverage access system functions"
+msgstr "組み込みカバレッジアクセス"
+
+#: src/05_language_reference/04_expression/02_function_call.md:40
+msgid "Predefined coverage system tasks and system functions"
+msgstr "定義済みカバレッジ"
+
+#: src/05_language_reference/04_expression/02_function_call.md:41
+msgid "Probabilistic distribution functions"
+msgstr "確率分布"
+
+#: src/05_language_reference/04_expression/02_function_call.md:42
+msgid "Stochastic analysis tasks and functions"
+msgstr "確率的解析"
+
+#: src/05_language_reference/04_expression/02_function_call.md:43
+msgid "Programmable logic array modeling system tasks"
+msgstr "PLA モデリング"
+
+#: src/05_language_reference/04_expression/02_function_call.md:44
+msgid "Miscellaneous tasks and functions"
+msgstr "その他"
+
+#: src/05_language_reference/04_expression/02_function_call.md:45
+msgid "Input/output system tasks and system functions"
+msgstr "入出力"
+
+#: src/05_language_reference/04_expression/02_function_call.md:46
+msgid "Loading memory array data from a file"
+msgstr "ファイルからのメモリ配列データの読み込み"
+
+#: src/05_language_reference/04_expression/02_function_call.md:47
+msgid "Writing memory array data to a file"
+msgstr "ファイルへのメモリ配列データの書き出し"
+
+#: src/05_language_reference/04_expression/02_function_call.md:48
+msgid "Command line input"
+msgstr "コマンドライン入力"
+
+#: src/05_language_reference/04_expression/02_function_call.md:49
+msgid "Value change dump (VCD) files"
+msgstr "VCD ファイル"
+
+#: src/05_language_reference/04_expression/02_function_call.md:51
 msgid "Named Argument"
 msgstr "名前付き引数"
 
-#: src/05_language_reference/04_expression/02_function_call.md:22
+#: src/05_language_reference/04_expression/02_function_call.md:53
 msgid ""
 "If a function has many arguments, function call with named arguments is "
 "useful. Named arguments can't be used with positional arguments at the same "
@@ -3040,7 +3154,7 @@ msgstr ""
 "多くの引数を持つ関数では、名前付き引数による関数呼び出しが便利です。名前付き"
 "引数と位置引数を混在させることはできません。"
 
-#: src/05_language_reference/04_expression/02_function_call.md:25
+#: src/05_language_reference/04_expression/02_function_call.md:56
 msgid ""
 "```veryl,playground\n"
 "module ModuleA {\n"
@@ -22192,9 +22306,6 @@ msgstr ""
 
 #~ msgid "`always_comb x = expr;`"
 #~ msgstr "`always_comb x = expr;`"
-
-#~ msgid "Category"
-#~ msgstr "カテゴリ"
 
 #~ msgid "Assignment Context"
 #~ msgstr "代入コンテキスト"
