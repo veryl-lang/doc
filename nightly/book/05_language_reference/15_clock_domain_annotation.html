@@ -133,7 +133,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-ce2810ae.js";
+            window.path_to_searchindex_js = "../searchindex-ebfe7c82.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-29f14ec0.js"></script>
@@ -300,10 +300,10 @@ The annotation shows which clock domain each signals belong.</p>
     assign o_dat = i_dat;
 }
 </code></pre>
-<p><code>'_</code> is a special clock domain which means implicit clock domain.
-This can be used to specify that some clocks belong the same implicit clock domain.</p>
+<p><code>'_</code> is a special clock domain which means the default clock domain.
+This can be used to specify that some clocks belong the same default clock domain.</p>
 <pre><code class="language-veryl playground">module ModuleA (
-    // all signals belong implicit clock domain
+    // all signals belong to the default clock domain
     i_clk   : input  '_ clock,
     i_clk_x2: input  '_ clock,
     i_dat   : input     logic,
@@ -320,10 +320,11 @@ This can be used to specify that some clocks belong the same implicit clock doma
 interface InterfaceA {}
 </code></pre>
 <h2 id="clock-domain-inference"><a class="header" href="#clock-domain-inference">Clock domain inference</a></h2>
-<p>Variables declared without clock domain annotation can have their domain inferred automatically.
-The domain is inferred from the right-hand side of <code>assign</code> statements or the clock of <code>always_ff</code> blocks.</p>
-<p>Note that clock domain annotation on port declarations cannot be omitted even if inference is possible,
-because port declarations are public interfaces and should be explicit.</p>
+<p>Variables, <code>let</code> declarations and instances declared without clock domain annotation have their domain inferred from the right-hand side of combinational assignments or the clock of <code>always_ff</code> blocks.
+If nothing infers it, the domain is the default clock domain.
+A combinational assignment in an <code>unsafe (cdc)</code> block doesn’t infer the domain, because the crossing is declared there.</p>
+<p>Ports without annotation and declarations annotated <code>'_</code> are never inferred; they belong to the default clock domain.
+Port declarations are public interfaces, so an output port driven from another clock domain must be annotated explicitly.</p>
 <pre><code class="language-veryl playground">module ModuleA (
     i_clk_a: input  'a clock,
     i_rst_a: input  'a reset,

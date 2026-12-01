@@ -133,7 +133,7 @@
             const path_to_root = "../../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../searchindex-ce2810ae.js";
+            window.path_to_searchindex_js = "../../searchindex-ebfe7c82.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-29f14ec0.js"></script>
@@ -371,6 +371,8 @@ For such case, <code>default</code> type modifier can be used to specify the def
     }
 }
 </code></pre>
+<p>The default clock and reset may belong to different clock domains.
+They are checked where an <code>always_ff</code> uses them, and <code>unsafe (cdc)</code> can suppress the check.</p>
 <h2 id="reset-value-literal"><a class="header" href="#reset-value-literal">Reset Value Literal</a></h2>
 <p><code>reset_active</code> and <code>reset_inactive</code> are literals to represent the active and inactive values of a reset.
 They can be used to describe reset values without depending on reset polarity.

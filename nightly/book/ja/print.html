@@ -134,7 +134,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-142973f1.js";
+            window.path_to_searchindex_js = "searchindex-bce30074.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-dc67cae0.js"></script>
@@ -1744,6 +1744,7 @@ module ModuleB (
     }
 }
 </code></pre>
+<p>デフォルトクロックとデフォルトリセットは異なるクロックドメインに属していても構いません。これらは <code>always_ff</code> で使われる箇所で検査され、その検査は <code>unsafe (cdc)</code> で抑制できます。</p>
 <h2 id="リセット値リテラル"><a class="header" href="#リセット値リテラル">リセット値リテラル</a></h2>
 <p><code>reset_active</code> と <code>reset_inactive</code> はリセットのアクティブ値と非アクティブ値を表すリテラルです。リセットの極性に依存せずにリセット値を記述するために使えます。実際の値は相手側のリセット型によって決まります。</p>
 <div class="table-wrapper">
@@ -4872,9 +4873,9 @@ module top {
     assign o_dat = i_dat;
 }
 </code></pre>
-<p><code>'_</code> は暗黙のクロックドメインを表す特別なクロックドメインです。これは複数のクロックが同じ暗黙のクロックドメインに所属することを示すために使用できます。</p>
+<p><code>'_</code> はデフォルトのクロックドメインを表す特別なクロックドメインです。これは複数のクロックが同じデフォルトのクロックドメインに所属することを示すために使用できます。</p>
 <pre><code class="language-veryl playground">module ModuleA (
-    // 全ての信号は暗黙のクロックドメインに所属
+    // 全ての信号はデフォルトのクロックドメインに所属
     i_clk   : input  '_ clock,
     i_clk_x2: input  '_ clock,
     i_dat   : input     logic,
@@ -4891,8 +4892,8 @@ module top {
 interface InterfaceA {}
 </code></pre>
 <h2 id="クロックドメインの推論"><a class="header" href="#クロックドメインの推論">クロックドメインの推論</a></h2>
-<p>クロックドメインアノテーションなしで宣言された変数は、ドメインを自動的に推論できます。ドメインは <code>assign</code> 文の右辺または <code>always_ff</code> ブロックのクロックから推論されます。</p>
-<p>ポート宣言は公開インターフェースであり明示的であるべきなので、推論が可能な場合でもポート宣言のクロックドメインアノテーションは省略できません。</p>
+<p>クロックドメインアノテーションなしで宣言された変数・<code>let</code> 宣言・インスタンスは、組み合わせ代入の右辺または <code>always_ff</code> ブロックのクロックからドメインが推論されます。何からも推論されない場合、ドメインはデフォルトのクロックドメインになります。<code>unsafe (cdc)</code> ブロック内の組み合わせ代入では、そこでクロックドメインの乗せ換えが宣言されているため、ドメインは推論されません。</p>
+<p>アノテーションのないポートと <code>'_</code> を付けた宣言は推論されず、デフォルトのクロックドメインに属します。ポート宣言は公開インターフェースなので、別のクロックドメインから駆動される出力ポートには明示的にアノテーションを付ける必要があります。</p>
 <pre><code class="language-veryl playground">module ModuleA (
     i_clk_a: input  'a clock,
     i_rst_a: input  'a reset,
