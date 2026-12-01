@@ -133,7 +133,7 @@
             const path_to_root = "../../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../searchindex-bce30074.js";
+            window.path_to_searchindex_js = "../../searchindex-0e3a0446.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-dc67cae0.js"></script>
@@ -561,6 +561,20 @@ interface BusIf {
 <ul>
 <li><code>skip</code>: <code>veryl fmt</code> はモジュール、インターフェース、パッケージをフォーマットしない</li>
 </ul>
+<h2 id="enum_member_prefix-アトリビュート"><a class="header" href="#enum_member_prefix-アトリビュート"><code>enum_member_prefix</code> アトリビュート</a></h2>
+<p>enum のメンバーは、SystemVerilog では enum 名をプレフィックスとして出力されます（例：<code>State::Idle</code> は <code>State_Idle</code> として出力されます）。<code>enum_member_prefix</code> アトリビュートはこのプレフィックスを変更します。</p>
+<pre><code class="language-veryl playground">module ModuleA {
+    #[enum_member_prefix(ST)]
+    enum State: logic&lt;2&gt; {
+        Idle, // `ST_Idle` として出力される
+        Run,
+        Done,
+    }
+
+    var s: State;
+    assign s = State::Idle;
+}
+</code></pre>
 
                     </main>
 

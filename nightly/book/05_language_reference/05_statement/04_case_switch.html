@@ -133,7 +133,7 @@
             const path_to_root = "../../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../searchindex-ebfe7c82.js";
+            window.path_to_searchindex_js = "../../searchindex-4aee3b4c.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-29f14ec0.js"></script>
@@ -333,6 +333,23 @@ but if the expected condition is not complied, the result of synthesis will be b
 So these attributes are ignored by default, and if there is the following configuration, Veryl compiler emits them.</p>
 <pre><code class="language-toml">[build]
 emit_cond_type = true
+</code></pre>
+<h2 id="wildcard-and-range"><a class="header" href="#wildcard-and-range">Wildcard and Range</a></h2>
+<p>As with <a href="../04_expression/05_case_switch.html">Case / Switch expression</a>, x/z bits in a value act as wildcards, and a range like <code>..=</code> can be used as a value.
+A <code>case</code> statement with them is emitted as <code>case (...) inside</code> in SystemVerilog.</p>
+<pre><code class="language-veryl playground">module ModuleA {
+    let a: logic&lt;8&gt; = 8'h00;
+    var b: logic&lt;8&gt;;
+
+    always_comb {
+        case a {
+            8'b0000_00xx   : b = 8'd1; // matches 0 to 3
+            8'b0001_xxxx   : b = 8'd2;
+            8'd100..=8'd200: b = 8'd3;
+            default        : b = 8'd0;
+        }
+    }
+}
 </code></pre>
 <h2 id="concatenation-in-left-hand-side"><a class="header" href="#concatenation-in-left-hand-side">Concatenation in left-hand side</a></h2>
 <p>If you want to use bit concatenation in left-hand of case/switch,

@@ -133,7 +133,7 @@
             const path_to_root = "../../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../searchindex-bce30074.js";
+            window.path_to_searchindex_js = "../../searchindex-0e3a0446.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-dc67cae0.js"></script>
@@ -329,6 +329,22 @@
 <p>これらのアトリビュートは合成時により積極的な最適化を可能にしますが、期待される条件を満たさない場合に合成結果が不正になる可能性があります。そのためデフォルトではアトリビュートは無視され、以下の設定がある場合のみ出力されます。</p>
 <pre><code class="language-toml">[build]
 emit_cond_type = true
+</code></pre>
+<h2 id="ワイルドカードと範囲"><a class="header" href="#ワイルドカードと範囲">ワイルドカードと範囲</a></h2>
+<p><a href="../04_expression/05_case_switch.html">Case / Switch 式</a>と同様に、値の x/z のビットはワイルドカードとして働き、<code>..=</code> のような範囲も値として使えます。これらを含む <code>case</code> 文は、SystemVerilog では <code>case (...) inside</code> として出力されます。</p>
+<pre><code class="language-veryl playground">module ModuleA {
+    let a: logic&lt;8&gt; = 8'h00;
+    var b: logic&lt;8&gt;;
+
+    always_comb {
+        case a {
+            8'b0000_00xx   : b = 8'd1; // 0 から 3 にマッチ
+            8'b0001_xxxx   : b = 8'd2;
+            8'd100..=8'd200: b = 8'd3;
+            default        : b = 8'd0;
+        }
+    }
+}
 </code></pre>
 <h2 id="左辺でのビット連結"><a class="header" href="#左辺でのビット連結">左辺でのビット連結</a></h2>
 <p>case/switchの左辺でビット連結を使用する場合、文が1つだけであっても <code>{}</code> で囲む必要があります。</p>

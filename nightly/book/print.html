@@ -134,7 +134,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-ebfe7c82.js";
+            window.path_to_searchindex_js = "searchindex-4aee3b4c.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-29f14ec0.js"></script>
@@ -1939,6 +1939,41 @@ module ModuleA {
     let _b: logic = $clog2(1);
 }
 </code></pre>
+<h2 id="system-function"><a class="header" href="#system-function">System Function</a></h2>
+<p>The following system tasks and functions of SystemVerilog (IEEE Std 1800-2023 Clause 20 and 21) can be used, and they are emitted to SystemVerilog as is.
+Note that the native simulator supports only a part of them.
+In addition, <code>$assert</code> and <code>$assert_continue</code> are available for <a href="#native-test">native test</a>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Category</th><th>Functions</th></tr>
+</thead>
+<tbody>
+<tr><td>Simulation control system tasks</td><td><code>$stop</code>, <code>$finish</code>, <code>$exit</code></td></tr>
+<tr><td>Simulation time system functions</td><td><code>$time</code>, <code>$stime</code>, <code>$realtime</code></td></tr>
+<tr><td>Timescale system tasks and system functions</td><td><code>$timeunit</code>, <code>$timeprecision</code>, <code>$printtimescale</code>, <code>$timeformat</code></td></tr>
+<tr><td>Conversion functions</td><td><code>$rtoi</code>, <code>$itor</code>, <code>$realtobits</code>, <code>$bitstoreal</code>, <code>$shortrealtobits</code>, <code>$bitstoshortreal</code>, <code>$signed</code>, <code>$unsigned</code>, <code>$cast</code></td></tr>
+<tr><td>Data query functions</td><td><code>$typename</code>, <code>$bits</code>, <code>$isunbounded</code></td></tr>
+<tr><td>Array query functions</td><td><code>$dimensions</code>, <code>$unpacked_dimensions</code>, <code>$left</code>, <code>$right</code>, <code>$low</code>, <code>$high</code>, <code>$increment</code>, <code>$size</code></td></tr>
+<tr><td>Math functions</td><td><code>$clog2</code>, <code>$ln</code>, <code>$log10</code>, <code>$exp</code>, <code>$sqrt</code>, <code>$pow</code>, <code>$floor</code>, <code>$ceil</code>, <code>$sin</code>, <code>$cos</code>, <code>$tan</code>, <code>$asin</code>, <code>$acos</code>, <code>$atan</code>, <code>$atan2</code>, <code>$hypot</code>, <code>$sinh</code>, <code>$cosh</code>, <code>$tanh</code>, <code>$asinh</code>, <code>$acosh</code>, <code>$atanh</code></td></tr>
+<tr><td>Bit vector system functions</td><td><code>$countbits</code>, <code>$countones</code>, <code>$onehot</code>, <code>$onehot0</code>, <code>$isunknown</code></td></tr>
+<tr><td>Severity system tasks</td><td><code>$fatal</code>, <code>$error</code>, <code>$warning</code>, <code>$info</code></td></tr>
+<tr><td>Assertion control system tasks</td><td><code>$asserton</code>, <code>$assertoff</code>, <code>$assertkill</code>, <code>$assertpasson</code>, <code>$assertpassoff</code>, <code>$assertfailon</code>, <code>$assertfailoff</code>, <code>$assertnonvacuouson</code>, <code>$assertvacuousoff</code>, <code>$assertcontrol</code></td></tr>
+<tr><td>Sampled value system functions</td><td><code>$sampled</code>, <code>$rose</code>, <code>$fell</code>, <code>$stable</code>, <code>$changed</code>, <code>$past</code>, <code>$past_gclk</code>, <code>$rose_gclk</code>, <code>$fell_gclk</code>, <code>$stable_gclk</code>, <code>$changed_gclk</code>, <code>$future_gclk</code>, <code>$rising_gclk</code>, <code>$falling_gclk</code>, <code>$steady_gclk</code>, <code>$changing_gclk</code></td></tr>
+<tr><td>Built-in coverage access system functions</td><td><code>$coverage_control</code>, <code>$coverage_get_max</code>, <code>$coverage_get</code>, <code>$coverage_merge</code>, <code>$coverage_save</code></td></tr>
+<tr><td>Predefined coverage system tasks and system functions</td><td><code>$set_coverage_db_name</code>, <code>$load_coverage_db</code>, <code>$get_coverage</code></td></tr>
+<tr><td>Probabilistic distribution functions</td><td><code>$random</code>, <code>$urandom</code>, <code>$urandom_range</code>, <code>$dist_uniform</code>, <code>$dist_normal</code>, <code>$dist_exponential</code>, <code>$dist_poisson</code>, <code>$dist_chi_square</code>, <code>$dist_t</code>, <code>$dist_erlang</code></td></tr>
+<tr><td>Stochastic analysis tasks and functions</td><td><code>$q_initialize</code>, <code>$q_add</code>, <code>$q_remove</code>, <code>$q_full</code>, <code>$q_exam</code></td></tr>
+<tr><td>Programmable logic array modeling system tasks</td><td><code>$async$and$array</code>, <code>$sync$and$array</code>, <code>$async$and$plane</code>, <code>$sync$and$plane</code>, <code>$async$nand$array</code>, <code>$sync$nand$array</code>, <code>$async$nand$plane</code>, <code>$sync$nand$plane</code>, <code>$async$or$array</code>, <code>$sync$or$array</code>, <code>$async$or$plane</code>, <code>$sync$or$plane</code>, <code>$async$nor$array</code>, <code>$sync$nor$array</code>, <code>$async$nor$plane</code>, <code>$sync$nor$plane</code></td></tr>
+<tr><td>Miscellaneous tasks and functions</td><td><code>$system</code></td></tr>
+<tr><td>Input/output system tasks and system functions</td><td><code>$display</code>, <code>$displayb</code>, <code>$displayo</code>, <code>$displayh</code>, <code>$write</code>, <code>$writeb</code>, <code>$writeo</code>, <code>$writeh</code>, <code>$strobe</code>, <code>$strobeb</code>, <code>$strobeo</code>, <code>$strobeh</code>, <code>$monitor</code>, <code>$monitorb</code>, <code>$monitoro</code>, <code>$monitorh</code>, <code>$monitoron</code>, <code>$monitoroff</code>, <code>$fopen</code>, <code>$fclose</code>, <code>$fdisplay</code>, <code>$fdisplayb</code>, <code>$fdisplayo</code>, <code>$fdisplayh</code>, <code>$fwrite</code>, <code>$fwriteb</code>, <code>$fwriteo</code>, <code>$fwriteh</code>, <code>$fstrobe</code>, <code>$fstrobeb</code>, <code>$fstrobeo</code>, <code>$fstrobeh</code>, <code>$fmonitor</code>, <code>$fmonitorb</code>, <code>$fmonitoro</code>, <code>$fmonitorh</code>, <code>$swrite</code>, <code>$swriteb</code>, <code>$swriteo</code>, <code>$swriteh</code>, <code>$sformat</code>, <code>$sformatf</code>, <code>$fgetc</code>, <code>$ungetc</code>, <code>$fgets</code>, <code>$fscanf</code>, <code>$sscanf</code>, <code>$fread</code>, <code>$ftell</code>, <code>$fseek</code>, <code>$rewind</code>, <code>$fflush</code>, <code>$ferror</code>, <code>$feof</code></td></tr>
+<tr><td>Loading memory array data from a file</td><td><code>$readmemb</code>, <code>$readmemh</code></td></tr>
+<tr><td>Writing memory array data to a file</td><td><code>$writememb</code>, <code>$writememh</code></td></tr>
+<tr><td>Command line input</td><td><code>$test$plusargs</code>, <code>$value$plusargs</code></td></tr>
+<tr><td>Value change dump (VCD) files</td><td><code>$dumpfile</code>, <code>$dumpvars</code>, <code>$dumpoff</code>, <code>$dumpon</code>, <code>$dumpall</code>, <code>$dumplimit</code>, <code>$dumpflush</code>, <code>$dumpports</code>, <code>$dumpportsoff</code>, <code>$dumpportson</code>, <code>$dumpportsall</code>, <code>$dumpportslimit</code>, <code>$dumpportsflush</code></td></tr>
+</tbody>
+</table>
+</div>
 <h2 id="named-argument"><a class="header" href="#named-argument">Named Argument</a></h2>
 <p>If a function has many arguments, function call with named arguments is useful.
 Named arguments can’t be used with positional arguments at the same time.</p>
@@ -2288,6 +2323,23 @@ but if the expected condition is not complied, the result of synthesis will be b
 So these attributes are ignored by default, and if there is the following configuration, Veryl compiler emits them.</p>
 <pre><code class="language-toml">[build]
 emit_cond_type = true
+</code></pre>
+<h2 id="wildcard-and-range"><a class="header" href="#wildcard-and-range">Wildcard and Range</a></h2>
+<p>As with <a href="#case--switch">Case / Switch expression</a>, x/z bits in a value act as wildcards, and a range like <code>..=</code> can be used as a value.
+A <code>case</code> statement with them is emitted as <code>case (...) inside</code> in SystemVerilog.</p>
+<pre><code class="language-veryl playground">module ModuleA {
+    let a: logic&lt;8&gt; = 8'h00;
+    var b: logic&lt;8&gt;;
+
+    always_comb {
+        case a {
+            8'b0000_00xx   : b = 8'd1; // matches 0 to 3
+            8'b0001_xxxx   : b = 8'd2;
+            8'd100..=8'd200: b = 8'd3;
+            default        : b = 8'd0;
+        }
+    }
+}
 </code></pre>
 <h2 id="concatenation-in-left-hand-side"><a class="header" href="#concatenation-in-left-hand-side">Concatenation in left-hand side</a></h2>
 <p>If you want to use bit concatenation in left-hand of case/switch,
@@ -2967,6 +3019,21 @@ The following arguments are supported:</p>
 <ul>
 <li><code>skip</code>: <code>veryl fmt</code> does not format modules, interfaces and packages on which <code>fmt</code> attribute with <code>skip</code> argument is specified.</li>
 </ul>
+<h2 id="enum_member_prefix-attribute"><a class="header" href="#enum_member_prefix-attribute"><code>enum_member_prefix</code> Attribute</a></h2>
+<p>An enum member is emitted in SystemVerilog with the enum name as its prefix (e.g. <code>State::Idle</code> is emitted as <code>State_Idle</code>).
+<code>enum_member_prefix</code> attribute changes the prefix.</p>
+<pre><code class="language-veryl playground">module ModuleA {
+    #[enum_member_prefix(ST)]
+    enum State: logic&lt;2&gt; {
+        Idle, // emitted as `ST_Idle`
+        Run,
+        Done,
+    }
+
+    var s: State;
+    assign s = State::Idle;
+}
+</code></pre>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="generate"><a class="header" href="#generate">Generate</a></h1>
 <p>Declaration can be generated by <code>for</code> and <code>if</code>.

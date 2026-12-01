@@ -133,7 +133,7 @@
             const path_to_root = "../../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../searchindex-ebfe7c82.js";
+            window.path_to_searchindex_js = "../../searchindex-4aee3b4c.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-29f14ec0.js"></script>
@@ -590,6 +590,21 @@ The following arguments are supported:</p>
 <ul>
 <li><code>skip</code>: <code>veryl fmt</code> does not format modules, interfaces and packages on which <code>fmt</code> attribute with <code>skip</code> argument is specified.</li>
 </ul>
+<h2 id="enum_member_prefix-attribute"><a class="header" href="#enum_member_prefix-attribute"><code>enum_member_prefix</code> Attribute</a></h2>
+<p>An enum member is emitted in SystemVerilog with the enum name as its prefix (e.g. <code>State::Idle</code> is emitted as <code>State_Idle</code>).
+<code>enum_member_prefix</code> attribute changes the prefix.</p>
+<pre><code class="language-veryl playground">module ModuleA {
+    #[enum_member_prefix(ST)]
+    enum State: logic&lt;2&gt; {
+        Idle, // emitted as `ST_Idle`
+        Run,
+        Done,
+    }
+
+    var s: State;
+    assign s = State::Idle;
+}
+</code></pre>
 
                     </main>
 
