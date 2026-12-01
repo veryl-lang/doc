@@ -111,7 +111,7 @@ determined from a variable, port or parameter declaration.
 This error is reported when a value which is not clock/reset-typed is connected to a
 clock/reset port, or vice versa. Clock-ness and reset-ness are conferred only at a
 declaration, so the value should be bound to a clock/reset-typed signal in the parent
-(e.g. `let g: '_ clock = expr;`), and that signal should be connected.
+(e.g. `let g: clock = expr;`), and that signal should be connected.
 
 ### include_failure
 
@@ -150,7 +150,7 @@ signal is connected as a clock. Use a `clock`-typed signal.
 
 This error is reported when a clock/reset-typed signal is assigned in `always_ff`.
 Toggle a `logic` variable in `always_ff` instead, and bind it to a clock/reset-typed
-signal (e.g. `let d: '_ clock = t;`).
+signal (e.g. `let d: clock = t;`).
 
 ### invalid_clock_domain
 
