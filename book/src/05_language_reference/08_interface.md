@@ -97,7 +97,7 @@ interface InterfaceA {
 }
 ```
 
-## Mixin
+## Mixin {#mixin}
 
 An interface can incorporate the members of other interfaces by using the `mixin` declaration.
 All members (variables, functions, and modports) of the mixed-in interface are expanded into the interface as if they were declared directly in it.

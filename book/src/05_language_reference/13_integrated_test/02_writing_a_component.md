@@ -80,7 +80,7 @@ veryl_component_export!("my_checker" => ReqAckChecker);
 
 Every declared port must be connected at the instantiation site; a missing connection is an analysis-time error.
 
-A component with a `ClockPort` field is a `clocked` component, instantiated with `inst`; `method_only` components are declared with `var`. The optional `#[component(kind = ...)]` attribute states the shape explicitly and must agree with the fields: a clock/reset port on a `method_only` component is a compile error. A `clocked` component may instead take all its clocks through a method's `ClockPort` argument, so it then declares `kind = clocked` without a `ClockPort` field; with neither a `ClockPort` field nor such a method, it is a compile error.
+A component with a `ClockPort` field is a `clocked` component, instantiated with `inst`; `method_only` components are declared with `var`. The optional `#[component(kind = ...)]` attribute states the shape explicitly and must agree with the fields: a clock/reset port on a `method_only` component is a compile error. A `clocked` component may instead take all its clocks through [reference arguments](#reference-arguments).
 Doc comments on the struct, ports, parameters and methods surface in `veryl doc` and in editor hovers.
 
 `#[component_impl]` turns the reserved function names `on_build`, `on_init`, `on_reset`, `on_clock` and `on_finish` into simulation hooks, and every other function into a testbench method.
@@ -96,7 +96,7 @@ veryl_component_export!(
 );
 ```
 
-## Interface ports
+## Interface ports {#interface-ports}
 
 To connect a whole modport of an interface, declare its ports once in a struct deriving `VerylInterface`, and embed it in the component as an `#[interface]` field:
 
@@ -125,12 +125,12 @@ Each `#[interface]` field is one interface port of the component, named after th
 
 Every member the struct declares must exist in the connected interface — a missing member is an analysis-time error — while declaring only the members the component observes is fine.
 
-## Types imported from Veryl
+## Types imported from Veryl {#types-imported-from-veryl}
 
 A component often takes structured values, such as a configuration, and drives or observes a whole bus.
 Instead of defining those types twice, define them once in Veryl, in a package or an interface with [`#[export]`](../06_declaration/08_attribute.md#export-attribute), and import them into the component with `import!`:
 
-```veryl,playground
+```veryl
 #[export]
 package bus_pkg {
     enum Mode: logic<2> {
@@ -175,8 +175,8 @@ import!(regblock_pkg, use(bus_pkg = vip_bus::bus_pkg));
 
 Import each package once, in the crate owning it, and use it from there: importing it twice makes two distinct Rust types.
 
-Veryl writes the description of the exported packages and interfaces as `veryl.types.json` next to the `Cargo.toml` of each package declared in `[[exports]]` of `Veryl.toml`, during the analysis and before it builds the components; `import!` reads it.
-A package using `import!` is declared there, whether it is a component package or a library the components use, such as the Rust part of a VIP:
+`import!` reads `veryl.types.json`, which Veryl writes next to the `Cargo.toml` of each cargo package declared in `[[exports]]` of `Veryl.toml`.
+Declare every package using `import!` there, including a library the components use:
 
 ```toml
 [[exports]]
@@ -203,9 +203,7 @@ The types of packages and interfaces, as the fields of structs and the members o
 Names follow Rust's conventions: modules and fields in `snake_case`, types and enum variants in `UpperCamelCase`, constants in `SCREAMING_SNAKE_CASE`.
 A name that is a Rust keyword is written as a raw identifier.
 
-Values convert between Veryl's packed bits and these types through `Packed`, which the SDK implements for `bool`, the integers, `BigUint`, `BigInt`, `Value` and arrays of them, and `import!` for the enums and structs it imports.
-X and Z bits read as 0, and a value that is no variant of an enum fails the conversion.
-`Packed::from_value` and `Packed::to_value` convert from and to a `Value`.
+Values are converted through the `Packed` trait, which `Packed::from_value` and `Packed::to_value` also expose; X and Z bits read as 0.
 
 ### Packages
 
@@ -216,7 +214,7 @@ A package is imported as follows:
 | enum | an enum with `#[repr(uN)]`, whose variants carry the Veryl values |
 | struct | a struct with public fields, the first field the most significant |
 | `type` / `const X: type` | a type alias |
-| `const` | a constant with the evaluated value: `pub const DEFAULT_MODE: Mode = Mode::Busy;`; a `string` constant is a `&'static str`; an array is listed by index, so `{1, 2, 3}` becomes `[3, 2, 1]` |
+| `const` | a constant with the evaluated value (`&'static str` for a `string` constant) |
 
 A testbench method can take the enums and structs directly; the value a test module passes is unpacked into it:
 
@@ -231,25 +229,29 @@ impl BusVip {
 ```
 
 ```veryl
-var cfg: bus_pkg::BusConfig;
-assign cfg.mode  = bus_pkg::Mode::Busy;
-assign cfg.regs  = 8;
-assign cfg.delta = 4'he;
+#[test(test_bus_config)]
+module test_bus_config {
+    var vip: $comp::bus_vip    ;
+    var cfg: bus_pkg::BusConfig;
 
-initial {
-    vip.set_config(cfg);
+    assign cfg.mode  = bus_pkg::Mode::Busy;
+    assign cfg.regs  = 8;
+    assign cfg.delta = 4'he;
+
+    initial {
+        vip.set_config(cfg);
+    }
 }
 ```
 
 ### Interfaces
 
-An interface is imported as a module holding a struct per modport, named after the modport (`master` is `Master`).
-Its fields are the values of the modport's members; members of a clock or a reset type are left out.
+An interface is imported as a module holding a struct per modport (`master` is `Master`), whose fields are the values of the modport's members except clocks and resets.
 The struct implements `Modport`:
 
-* `Modport::bind(&modport_ref)` binds each member by its name in the `ModportRef` a test module passes to a method by [reference](#reference-arguments) (`drv.set_bus(bus.master)`), checking its width; the fields start at their default values
+* `Modport::bind(&modport_ref)` binds the members to a modport passed by [reference](#reference-arguments) (`drv.set_bus(bus.master)`)
 * `load(ctx)` reads every input into its field
-* `store(ctx)` drives every output whose field changed since it was last driven, so an output never assigned is never driven
+* `store(ctx)` drives every output whose field changed since it was last driven
 
 ```rust,noplayground
 #[component_impl]
@@ -271,10 +273,7 @@ impl BusDriver {
 }
 ```
 
-The struct also handles each member alone: `load_<member>(ctx)` reads an input, `force_<member>(ctx)` drives an output whatever was last driven, and `assume_<member>()` takes the field of an output as the value last driven without driving it.
-A struct of a modport with no output implements `InputOnly`.
-
-The same struct can be written by hand with `#[modport]`, marking each field `#[input]` or `#[output]`; a field binds to the member of its name, or of `#[input(name = "...")]`:
+The same struct can be written by hand with `#[modport]`, marking each field `#[input]` or `#[output]`:
 
 ```rust,noplayground
 #[modport]
@@ -285,8 +284,6 @@ struct BusMonitor {
     payload: u8,
 }
 ```
-
-The variables under them are `InputVariable` and `OutputVariable`, which a component may also use on their own.
 
 ## Naming
 
@@ -322,7 +319,7 @@ All hooks are optional and take `&mut self, ctx: &mut SimCtx` (or `&mut BuildCtx
 
 * `on_build` — called once per instance after ports and parameters are resolved
 * `on_init` — called once at time 0 before `initial` blocks run; output writes become initial values
-* `on_reset` — called on the events of a connected `ResetPort`, or of a reset passed by [reference](#reference-arguments): each clock edge while `rst.assert()` holds it (in place of `on_clock`), and the assertion of a reset the design produces
+* `on_reset` — called on reset of a connected `ResetPort`, or of a reset passed by [reference](#reference-arguments)
 * `on_clock` — called on each edge of a connected `ClockPort`, or of a clock passed by [reference](#reference-arguments)
 * `on_finish` — called when the test ends (normally or via `finish`/`fail`)
 
@@ -332,7 +329,7 @@ All hooks are optional and take `&mut self, ctx: &mut SimCtx` (or `&mut BuildCtx
 * `ctx.fail(msg)` / `ctx.finish()` — mark the test as failed / request normal termination at the end of the current cycle
 * `ctx.log(msg)` — write a message to the test output
 * `ctx.cycle()` / `ctx.time()` / `ctx.clock()` — cycle count, simulation time and the fired clock port
-* `ctx.fired(port)` — whether the given `ClockPort` fired the current hook, for components connected to several clocks
+* `ctx.fired(port)` — whether the given `ClockPort` or `ResetPort` fired the current hook, for components connected to several clocks or resets
 * `ctx.open(path)` / `ctx.create(path)` / `ctx.append(path)` — file I/O; the returned handle implements `std::io::Read`/`Write`/`Seek`, so `BufReader`, `writeln!` and friends work on it
 * `ctx.trace(var, value)` — update a waveform trace variable
 * `ctx.is_4state()` — whether the simulation tracks four-state (X/Z) values
@@ -347,20 +344,16 @@ Method arguments and return values are always two-state.
 `ctx.seed()` returns a deterministic per-instance seed computed from the base test seed and the instance path; a component that randomizes should derive all of its randomness from it, so that pinning the base seed reproduces the run.
 The base seed is random per run by default (printed by `veryl test`, reproducible with `--seed`); pin it with the `seed` field in the `[test]` section.
 
-Both contexts read the runtime arguments given to `veryl test` with `--runtime-arg` (see [Runtime arguments](../13_integrated_test.md#runtime-arguments)):
+Both contexts read the [runtime arguments](../13_integrated_test.md#runtime-arguments) given to `veryl test`:
 
-* `ctx.runtime_arg(name)` — the value of the argument that wins for `name` (the last one given), as `Option<&ArgValue>`; `ArgValue` is `Flag` or `Text(String)`
-* `ctx.runtime_arg_exists(name)` — whether `name` was given, as a flag or a value
-* `ctx.runtime_arg_value::<T>(name)` — the value read as `T`, `None` if `name` was not given, and an error if it was given as a flag or its value cannot be read as `T`
-* `ctx.runtime_args()` — every argument as given, in order, overridden ones included
+* `ctx.runtime_arg_exists(name)` — whether `name` was given
+* `ctx.runtime_arg_value::<T>(name)` — the value of `name` read as `T` (`String` or an integer type), or `None` if `name` was not given
+* `ctx.runtime_arg(name)` / `ctx.runtime_args()` — the raw value of `name` / all the arguments as given
 
 ```rust,noplayground
 let test: String = ctx.runtime_arg_value("TESTNAME")?.unwrap_or("basic_test".into());
 let rounds: u32 = ctx.runtime_arg_value("ROUNDS")?.unwrap_or(2);
 ```
-
-`runtime_arg_value` converts with `TryFrom<&ArgValue>`, which the SDK implements for `String` and the integer types (`i8`..`i128`, `u8`..`u128`, `BigInt`, `BigUint`), reading numbers as `$tb::runtime_args` does.
-A component can implement it for its own types, with `ArgError` as the error.
 
 The `ctx` file I/O is the portable path: components using `std::fs` directly work only as native libraries, not as prebuilt wasm binaries.
 
@@ -453,10 +446,10 @@ A `Value` is created by `Value::from_u64(v, width)` or `Value::from_bits(...)`, 
 * `as_slice()` — all bits as 64-bit words, least significant word first; use it to read a value wider than 64 bits
 * `mask_xz()` — the X/Z mask in the same word layout as `as_slice()`; `has_x()`, `has_z()` and `has_unknown()` test it
 
-## Reference arguments
+## Reference arguments {#reference-arguments}
 
 A method can take a reference to a clock, a reset, a signal or a modport instead of a value, so that the testbench decides which signals the component works on — like a virtual interface handed to a UVM agent.
-The component keeps the reference and reads and writes through it in later hooks, exactly as through a connected port: reads see the pre-edge value, and writes commit together with flip-flops.
+The component keeps the reference and uses it in later hooks exactly as a connected port.
 
 ```rust,noplayground
 #[derive(Component)]
@@ -527,15 +520,10 @@ The argument type selects what may be passed:
 
 A reference names its variables directly: an expression or a select (`x + 1`, `x[0]`) is an analysis-time error, and so is a `ClockPort`, a `ResetPort` or an `OutputPort` reference into a child instance.
 
-The reference is bound when the method is called, so a testbench may choose at run time which references to pass.
-As with port connections, a variable may be read through any number of references, which share one port, but driven through one only: passing an `OutputPort` reference, or a modport with an `output` member, fails the test when its variable is already driven — by the design, by another component, or by the same component.
+As with port connections, a variable may be read through any number of references but driven through one only; a variable passed as an output and also driven by the design or by another component fails the test at load.
 
-A clock passed by reference fires `on_clock` from the call on, like a connected clock port; `ctx.fired(port)` tells which clock fired the hook.
-A reset passed by reference fires `on_reset` likewise, like a connected reset port.
-A reset the design produces fires `on_reset` only when some `always_ff` of the design resets on it.
-An `input` member of a modport of a clock or a reset type fires `on_clock` or `on_reset` the same way, so that an interface can carry its own clock and reset (`assign bus.clk = clk;`).
-A clock or a reset passed more than once — on its own and in a modport, in several modports, or as a copy of it (`bus.clk` assigned from `clk`) — is one port, so `ctx.fired(port)` holds for each of them when it fires.
-A component that takes all its clocks this way, through `ClockPort` or `ModportRef` arguments, has no clock port, declares `kind = clocked`, and is instantiated without a clock connection:
+A clock or a reset passed by reference fires `on_clock` or `on_reset` from the call on, like a connected port, and so do the `input` clocks and resets of a modport; `ctx.fired(port)` tells which one fired the hook.
+A component that takes all its clocks this way has no clock port, declares `kind = clocked`, and is instantiated without a clock connection:
 
 ```rust,noplayground
 #[derive(Component)]
@@ -564,56 +552,16 @@ impl EdgeCounter {
 }
 ```
 
-```veryl
-module ClockDivider (
-    i_clk: input  '_ clock,
-    i_rst: input  '_ reset,
-    o_clk: output '_ clock,
-) {
-    var toggle: logic;
-    always_ff (i_clk, i_rst) {
-        if_reset {
-            toggle = 0;
-        } else {
-            toggle = ~toggle;
-        }
-    }
-    assign o_clk = i_clk & toggle;
-}
+A member of a `ModportRef` is taken by `input(name)`, `output(name)`, `clock(name)` or `reset(name)`, according to the direction the modport gives it.
+`ctx.port_info(port)` returns the `width()`, the packed `dims()` (outermost first) and the hierarchical `path()` of the variable behind a port.
 
-#[test(test_edge_counter)]
-module test_edge_counter {
-    inst clk    : $tb::clock_gen;
-    inst rst    : $tb::reset_gen (clk);
-    var  div_clk: clock        ;
-    inst div    : ClockDivider (
-        i_clk: clk    ,
-        i_rst: rst    ,
-        o_clk: div_clk,
-    );
-    var fast: logic<8>;
-    var slow: logic<8>;
+A bit range of a port is read and written with `ctx.read_bits(port, range)` / `ctx.write_bits(port, range, value)`, where `range` is a `BitRange { lsb, width }`.
+`info.elem(&[...])` returns the range of an element of a packed array, placed as in SystemVerilog (`[2]` of `logic<4, 8>` is bits `[23:16]`):
 
-    inst cnt: $comp::edge_counter;
-
-    initial {
-        rst.assert();
-        cnt.watch(clk, fast);
-        cnt.watch(div_clk, slow);
-        clk.next(8);
-        $assert(fast == 8, "every edge of clk");
-        $assert(slow == 4, "every edge of the divided clock");
-        $finish();
-    }
-}
+```rust,noplayground
+let info = ctx.port_info(port)?;
+let elem = ctx.read_bits(port, info.elem(&[2])?)?;
 ```
-
-A `ModportRef` gives `interface()`, `modport()`, `path()` and its `members()`; `input(name)`, `output(name)`, `clock(name)` and `reset(name)` return the member port of that name, checking that the modport gives it that direction (a clock or a reset member is a `ClockPort` or a `ResetPort`, not an input).
-A port bound for a reference also describes its variable: `dims()` returns the packed dimensions, outermost first (`[4, 8]` for `logic<4, 8>`), `unpacked_dims()` the unpacked ones (always empty for now), and `path()` the hierarchical path.
-
-Elements of a packed array are read and written by index with `ctx.read_elem(port, &[...])` / `ctx.write_elem(port, &[...], value)`, and a bit range with `ctx.read_bits(port, &[], lsb, width)` / `ctx.write_bits(port, &[], lsb, width, value)`.
-Indices go outermost first and may stop short of the last dimension; elements are placed as in SystemVerilog, so `[2]` of `logic<4, 8>` is bits `[23:16]`.
-A partial write keeps the bits written elsewhere in the same hook.
 
 ## Unit testing with MockSim
 
@@ -652,13 +600,9 @@ mod tests {
 * `call` calling methods
 * `get`, `failed`, `failures`, `logs` and `finish_requested` exposing the results
 
-For a [reference argument](#reference-arguments):
+[Reference arguments](#reference-arguments) are created by `clock_ref`, `reset_ref`, `signal_ref` and `modport_ref`, and passed by `call_with_refs`; a referenced clock or reset is fired with `set_fired_clock` followed by `clock` or `reset`.
 
-* `clock_ref`, `reset_ref`, `signal_ref` and `modport_ref` bind the ports and return the argument to pass to `call`; `modport_ref` takes each member's direction as a `RefDir` (`Input`, `Output`, `Clock` or `Reset`)
-* the bound ports are driven and observed with `set` and `get` like any other
-* a bound clock is fired with `set_fired_clock` and `clock`, and a bound reset with `reset`
-
-## Committing the interface manifest
+## Committing the interface manifest {#committing-the-interface-manifest}
 
 Type-checking a testbench needs a component's *interface* — its ports, parameters and methods — not its behavior.
 `veryl publish` records that interface in a `veryl.manifest.json` file next to the component's `Cargo.toml`, and regenerates it when the component sources change; commit it alongside the sources.
@@ -716,4 +660,4 @@ Anything beyond compute and the host services — direct `std::fs`, networking, 
 * Method return values are limited to 512 bits by the ABI.
 * A type imported from Veryl is not a method return type yet; return it as a `Value` (`Ok(x.into())`) with `#[ret_width(...)]`.
 * Instance arrays and unpacked-array connections to component ports are not supported.
-* Reference arguments cannot name unpacked arrays, pass a clock or a reset inside a child instance, drive a variable inside a child instance, or name a modport of an interface instance inside a child instance.
+* Reference arguments cannot name unpacked arrays, nor a clock, a reset, a driven variable or a modport inside a child instance.

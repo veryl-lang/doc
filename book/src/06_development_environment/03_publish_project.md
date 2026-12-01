@@ -50,7 +50,7 @@ $ veryl publish --bump patch
 [INFO ]   Committing metadata ([path to project]/Veryl.pub)
 ```
 
-### Registering to the registry
+### Registering to the registry {#registering-to-the-registry}
 
 [The Veryl registry](https://registry.veryl-lang.org) lists published projects.
 A project can be registered by `veryl register`.

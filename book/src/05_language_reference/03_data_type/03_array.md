@@ -22,7 +22,7 @@ module ModuleA {
     assign b[0] = 0;
     assign c[0] = 0;
     assign d[0] = 0;
-    assign e[0] = 0;
+    assign e[0] = EnumA::A;
 }
 ```
 
@@ -47,6 +47,6 @@ module ModuleA {
     assign b[0][0][0] = 0;
     assign c[0][0][0] = 0;
     assign d[0][0][0] = 0;
-    assign e[0][0][0] = 0;
+    assign e[0][0][0] = EnumA::A;
 }
 ```

@@ -35,7 +35,7 @@ module test_ignored {
 }
 ```
 
-## Native test
+## Native test {#native-test}
 
 Native test allows writing testbenches directly in Veryl without embedding SystemVerilog or using external frameworks.
 A module with `#[test(test_name)]` attribute (without `embed` declaration) is treated as a native test.
@@ -104,7 +104,7 @@ module test_counter {
 * `clk.next()` — advance clock by 1 cycle
 * `clk.next(N)` — advance clock by `N` cycles
 * `clk.start()` — keep the clock running until the test ends (see [Running the clock until the test ends](#running-the-clock-until-the-test-ends))
-* `clk.start(N)` — the same as `clk.start()`, but fail the test if the clock takes more than `N` cycles
+* `clk.start(N)` — the same as `clk.start()`, but fail the test if it runs more than `N` cycles
 
 `reset_gen` provides the `assert` method to assert reset:
 
@@ -159,18 +159,14 @@ module test_multi_initial {
 }
 ```
 
-### Running the clock until the test ends
+### Running the clock until the test ends {#running-the-clock-until-the-test-ends}
 
-`clk.next(N)` fixes the number of cycles up front.
-When the end of a test is decided by something else, such as a [component](./13_integrated_test/01_using_a_component.md) that checks the results, `clk.start()` keeps the clock running instead.
-`clk.start()` returns at once, and the clock keeps running even after all `initial` blocks have ended.
-The test ends at the first of:
+`clk.start()` is for a test whose end is decided by something other than a fixed number of cycles, such as a [component](./13_integrated_test/01_using_a_component.md) that checks the results.
+It returns at once, and the clock keeps running even after all `initial` blocks have ended, until `$finish()`, a component's `finish` request or a failure.
+`clk.next(N)` after `clk.start()` waits for `N` edges of the running clock.
+`clk.start(N)` also fails the test if it doesn't end within `N` cycles, as a safety net against a test that never ends.
 
-* `$finish()`
-* a component's `finish` request
-* a failure (`$assert`, a component's `fail`)
-
-```veryl,playground
+```veryl
 #[test(test_component_driven)]
 module test_component_driven {
     inst clk: $tb::clock_gen;
@@ -183,29 +179,6 @@ module test_component_driven {
 
     // Requests `finish` once all the checks have passed
     inst chk: $comp::my_checker ( clk, req, ack );
-
-    initial {
-        clk.start();
-        rst.assert();
-        req = 1;
-    }
-}
-```
-
-After `clk.start()`, `clk.next(N)` waits for `N` edges of the running clock, from the block that started it or from another one.
-Calling `clk.start()` on a running clock does nothing.
-
-A test with nothing to end it runs forever.
-`clk.start(N)` takes a limit as a safety net: the test fails if the clock takes more than `N` cycles after `clk.start(N)`.
-A test that ends within `N` cycles passes, including one that ends at the `N`-th cycle.
-
-```veryl,playground
-#[test(test_cycle_limit)]
-module test_cycle_limit {
-    inst clk: $tb::clock_gen;
-    inst rst: $tb::reset_gen ( clk );
-
-    // ...
 
     initial {
         clk.start(100000); // fail if `chk` has not requested `finish` within 100000 cycles
@@ -470,17 +443,17 @@ Reading an empty queue with `pop_*` / `front` / `back` returns X for a 4-state e
 Pushing to a full queue drops the pushed value.
 Neither case is reported as an error.
 
-### Runtime arguments
+### Runtime arguments {#runtime-arguments}
 
-Runtime arguments let a value be chosen when a test is run rather than when it is written, such as which scenario to run or how many rounds.
+Runtime arguments give a test values chosen when it is run, such as a scenario name or a number of rounds.
 They are given to `veryl test` with the `--runtime-arg` option:
 
 ```
 veryl test --runtime-arg VERBOSE --runtime-arg ROUNDS=4 --runtime-arg TESTNAME=random_test
 ```
 
-* `NAME` gives a flag, and `NAME=VALUE` gives a value. The text is split at the first `=`, so a value may contain `=`.
-* The option can be repeated. When a name is given more than once, the last one wins.
+* `NAME` gives a flag, and `NAME=VALUE` gives a value.
+* When a name is given more than once, the last one wins.
 * Every test the command runs receives the same arguments.
 
 `$tb::runtime_args` reads them in a native test.
@@ -494,8 +467,8 @@ It is declared with `var`, and its methods can be called only inside `initial` a
 #[test(test_runtime_args)]
 module test_runtime_args {
     var args     : $tb::runtime_args;
-    var rounds   : u32;
-    var test_name: string;
+    var rounds   : u32              ;
+    var test_name: string           ;
 
     initial {
         rounds    = args.get_int("ROUNDS", 2);
@@ -508,16 +481,11 @@ module test_runtime_args {
 }
 ```
 
-An integer value is written in decimal, or in hexadecimal or binary with a `0x` / `0b` prefix, optionally preceded by `-`, with `_` allowed between digits (`4`, `-3`, `0x1f`, `0xdead_beef`).
-Assigned directly to a variable, it takes the width of that variable, a negative value in two's complement; used in any other expression, it is an `i64`.
-A value that is not an integer, a value that does not fit, and reading the value of a name given as a flag fail the test.
+An integer value is written in decimal, or with a `0x` / `0b` prefix (`4`, `-3`, `0xdead_beef`); a value that is not an integer or does not fit fails the test.
+A `string` variable assigned only in `initial` / `final` blocks, such as `test_name` above, can hold the text; it can be compared with `==` / `!=`, printed with `%s`, and passed to a component method or to `$tb::file`.
 
-A `string` variable written only in `initial` / `final` blocks, such as `test_name` above, can hold a text known only when the test runs.
-It supports assignment, `if ?:`, `==`, `!=`, printing with `%s`, and passing to a component method or to `$tb::file`'s `open` / `append`.
-Selecting part of it, concatenating it, comparing its order, and assigning it to a `string` driven by `always_comb`, `always_ff`, `assign` or `let` are reported as errors by the simulator.
-
-Components read the same arguments themselves; see [Writing a Component](./13_integrated_test/02_writing_a_component.md).
-When `veryl test` runs a SystemVerilog simulator, the winning argument of each name is passed as a plusarg (`+NAME` / `+NAME=VALUE`), to be read with `$test$plusargs` / `$value$plusargs`.
+Components can read the same arguments (see [Writing a Component](./13_integrated_test/02_writing_a_component.md)).
+When `veryl test` runs a SystemVerilog simulator, the arguments are passed as plusargs (`+NAME` / `+NAME=VALUE`).
 
 ## SystemVerilog test
 

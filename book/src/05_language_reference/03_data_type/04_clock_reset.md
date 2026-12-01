@@ -59,6 +59,36 @@ module ModuleA (
 }
 ```
 
+## Clock / Reset in Struct
+
+A struct can have clock and reset members.
+All members of such a struct, including its nested structs, must be the same kind of clock or reset, while their widths may differ (see [`mixed_clock_reset_struct_member`](../../07_appendix/02_semantic_error.md#mixed_clock_reset_struct_member)).
+A bit select or a part select of such a struct keeps the kind, so it can be connected to a clock/reset port directly.
+
+```veryl,playground
+module ModuleA (
+    i_clk: input clock<2>,
+) {
+    struct Clocks {
+        a: clock   ,
+        b: clock<2>,
+    }
+
+    var clks: Clocks;
+
+    assign clks.a = i_clk[0];
+    assign clks.b = i_clk;
+
+    inst u: ModuleB (
+        i_clk: clks[1],
+    );
+}
+
+module ModuleB (
+    i_clk: input clock,
+) {}
+```
+
 ## Default Clock / Reset
 
 In some cases, there are some clocks, but only single clock is used in all `always_ff`.

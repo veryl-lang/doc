@@ -17,6 +17,10 @@ The `cc` backend requires `cc` (typically `gcc` or `clang`) to be available on `
 If `cc` is missing, or a particular construct is not yet covered by the `cc` emitter, the simulator transparently falls back to Cranelift for that part.
 Use `veryl test --backend-validate` to dual-run the `cc` backend against Cranelift and abort on any divergence.
 
+The `cc` backend caches the compiled code in Veryl's cache directory (e.g. `~/.cache/veryl/aot_c` on Linux), so the next run of an unchanged design skips the compilation.
+A cache entry which is not used for 7 days is removed automatically.
+The retention period can be changed by the `VERYL_AOT_C_RETAIN_DAYS` environment variable, and `0` keeps every entry.
+
 For SystemVerilog test and cocotb test, an external RTL simulator is required.
 Supported simulators are below:
 
