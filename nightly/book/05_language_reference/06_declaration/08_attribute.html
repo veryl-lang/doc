@@ -133,7 +133,7 @@
             const path_to_root = "../../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../searchindex-f31a796d.js";
+            window.path_to_searchindex_js = "../../searchindex-ce2810ae.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-29f14ec0.js"></script>
@@ -511,6 +511,45 @@ module ModuleA (
 }
 </code></pre>
 <p>The inlined expression is cast to the return type defined in a package which is generated for the interface, to keep the semantics of the function return.</p>
+<h2 id="export-attribute"><a class="header" href="#export-attribute"><code>export</code> Attribute</a></h2>
+<p><code>export</code> attribute marks a package or an interface to be used from a user-defined component.
+Veryl describes the marked packages and interfaces, and a component imports them as Rust types (see <a href="../13_integrated_test/02_writing_a_component.html#types-imported-from-veryl">Types imported from Veryl</a>).</p>
+<pre><code class="language-veryl">#[export]
+package BusPkg {
+    enum Mode: logic&lt;2&gt; {
+        Idle = 1,
+        Busy = 2,
+    }
+    struct BusConfig {
+        mode: Mode    ,
+        regs: logic&lt;8&gt;,
+    }
+    const DEFAULT_MODE: Mode = Mode::Busy;
+}
+
+#[export]
+interface BusIf {
+    var valid: logic            ;
+    var cfg  : BusPkg::BusConfig;
+    var ready: logic            ;
+
+    modport master {
+        valid: output,
+        cfg  : output,
+        ready: input ,
+    }
+}
+</code></pre>
+<p>A package or an interface with <code>export</code> attribute must satisfy the following conditions:</p>
+<ul>
+<li>Its project declares an <code>[[exports]]</code> entry in <code>Veryl.toml</code>, where the description is written.</li>
+<li>It has no parameters or generic parameters, so that its types are fixed by itself.</li>
+<li>It refers to no package but packages with <code>export</code> attribute.</li>
+<li>Its types are bit vectors, enums, packed structs and packed arrays of them; unions and unpacked arrays are not supported. A constant may also be of the <code>string</code> type.</li>
+<li>An enum, and each value of a constant, is 128 bits wide at most, and an enum value has no X or Z.</li>
+<li>A member of a modport is an <code>input</code> or an <code>output</code>.</li>
+</ul>
+<p>Functions in the package or the interface are not described.</p>
 <h2 id="align-attribute"><a class="header" href="#align-attribute"><code>align</code> Attribute</a></h2>
 <p><code>align</code> attribute is used to control vertical alignment by formatter.
 If <code>number</code> is specified as an argument of <code>align</code> attribute, all numbers are aligned.
@@ -604,7 +643,7 @@ The following arguments are supported:</p>
         <script src="../../searcher-09f2665d.js"></script>
 
         <script src="../../clipboard-1626706a.min.js"></script>
-        <script src="../../highlight-c1a32737.js"></script>
+        <script src="../../highlight-b53b4fa1.js"></script>
         <script src="../../book-45fd71ce.js"></script>
 
         <!-- Custom JS scripts -->

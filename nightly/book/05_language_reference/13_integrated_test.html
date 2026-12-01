@@ -133,7 +133,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-f31a796d.js";
+            window.path_to_searchindex_js = "../searchindex-ce2810ae.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-29f14ec0.js"></script>
@@ -312,6 +312,7 @@ A module with <code>#[test(test_name)]</code> attribute (without <code>embed</co
 <li><code>$tb::file</code> — file handle for writing output files</li>
 <li><code>$tb::random</code> — random-number generator (with the value type as a generic argument)</li>
 <li><code>$tb::queue</code> — queue (with the element type and the capacity as generic arguments)</li>
+<li><code>$tb::runtime_args</code> — runtime arguments given to <code>veryl test</code></li>
 </ul>
 <p>In addition to the built-in components, verification components written in Rust can be used through the <code>$comp</code> namespace.
 See <a href="./13_integrated_test/01_using_a_component.html">Using a Component</a>.</p>
@@ -358,10 +359,12 @@ module test_counter {
 }
 </code></pre>
 <h3 id="testbench-methods"><a class="header" href="#testbench-methods">Testbench methods</a></h3>
-<p><code>clock_gen</code> provides the <code>next</code> method to advance clock cycles:</p>
+<p><code>clock_gen</code> provides the <code>next</code> and <code>start</code> methods to advance clock cycles:</p>
 <ul>
 <li><code>clk.next()</code> — advance clock by 1 cycle</li>
 <li><code>clk.next(N)</code> — advance clock by <code>N</code> cycles</li>
+<li><code>clk.start()</code> — keep the clock running until the test ends (see <a href="#running-the-clock-until-the-test-ends">Running the clock until the test ends</a>)</li>
+<li><code>clk.start(N)</code> — the same as <code>clk.start()</code>, but fail the test if it runs more than <code>N</code> cycles</li>
 </ul>
 <p><code>reset_gen</code> provides the <code>assert</code> method to assert reset:</p>
 <ul>
@@ -406,6 +409,31 @@ module test_multi_initial {
         clk.next(8);
         $assert(done == 1);
         $finish();
+    }
+}
+</code></pre>
+<h3 id="running-the-clock-until-the-test-ends"><a class="header" href="#running-the-clock-until-the-test-ends">Running the clock until the test ends</a></h3>
+<p><code>clk.start()</code> is for a test whose end is decided by something other than a fixed number of cycles, such as a <a href="./13_integrated_test/01_using_a_component.html">component</a> that checks the results.
+It returns at once, and the clock keeps running even after all <code>initial</code> blocks have ended, until <code>$finish()</code>, a component’s <code>finish</code> request or a failure.
+<code>clk.next(N)</code> after <code>clk.start()</code> waits for <code>N</code> edges of the running clock.
+<code>clk.start(N)</code> also fails the test if it doesn’t end within <code>N</code> cycles, as a safety net against a test that never ends.</p>
+<pre><code class="language-veryl">#[test(test_component_driven)]
+module test_component_driven {
+    inst clk: $tb::clock_gen;
+    inst rst: $tb::reset_gen ( clk );
+
+    var req: logic;
+    var ack: logic;
+
+    inst dut: Peripheral ( clk, rst, req, ack );
+
+    // Requests `finish` once all the checks have passed
+    inst chk: $comp::my_checker ( clk, req, ack );
+
+    initial {
+        clk.start(100000); // fail if `chk` has not requested `finish` within 100000 cycles
+        rst.assert();
+        req = 1;
     }
 }
 </code></pre>
@@ -633,6 +661,43 @@ module test_scoreboard {
 <p>Reading an empty queue with <code>pop_*</code> / <code>front</code> / <code>back</code> returns X for a 4-state element type and 0 for a 2-state element type, and <code>drop_*</code> on an empty queue does nothing.
 Pushing to a full queue drops the pushed value.
 Neither case is reported as an error.</p>
+<h3 id="runtime-arguments"><a class="header" href="#runtime-arguments">Runtime arguments</a></h3>
+<p>Runtime arguments give a test values chosen when it is run, such as a scenario name or a number of rounds.
+They are given to <code>veryl test</code> with the <code>--runtime-arg</code> option:</p>
+<pre><code>veryl test --runtime-arg VERBOSE --runtime-arg ROUNDS=4 --runtime-arg TESTNAME=random_test
+</code></pre>
+<ul>
+<li><code>NAME</code> gives a flag, and <code>NAME=VALUE</code> gives a value.</li>
+<li>When a name is given more than once, the last one wins.</li>
+<li>Every test the command runs receives the same arguments.</li>
+</ul>
+<p><code>$tb::runtime_args</code> reads them in a native test.
+It is declared with <code>var</code>, and its methods can be called only inside <code>initial</code> and <code>final</code> blocks:</p>
+<ul>
+<li><code>args.exists(name)</code> — return 1 if <code>name</code> was given, as a flag or a value, and 0 otherwise</li>
+<li><code>args.get_int(name, default)</code> — return the value of <code>name</code> as an integer, or <code>default</code> if <code>name</code> was not given</li>
+<li><code>args.get_string(name, default)</code> — return the value of <code>name</code> as a string, or <code>default</code> if <code>name</code> was not given</li>
+</ul>
+<pre><code class="language-veryl playground">#[test(test_runtime_args)]
+module test_runtime_args {
+    var args     : $tb::runtime_args;
+    var rounds   : u32              ;
+    var test_name: string           ;
+
+    initial {
+        rounds    = args.get_int("ROUNDS", 2);
+        test_name = args.get_string("TESTNAME", "basic_test");
+        if args.exists("VERBOSE") == 1 {
+            $display("%s: %0d rounds", test_name, rounds);
+        }
+        $finish();
+    }
+}
+</code></pre>
+<p>An integer value is written in decimal, or with a <code>0x</code> / <code>0b</code> prefix (<code>4</code>, <code>-3</code>, <code>0xdead_beef</code>); a value that is not an integer or does not fit fails the test.
+A <code>string</code> variable assigned only in <code>initial</code> / <code>final</code> blocks, such as <code>test_name</code> above, can hold the text; it can be compared with <code>==</code> / <code>!=</code>, printed with <code>%s</code>, and passed to a component method or to <code>$tb::file</code>.</p>
+<p>Components can read the same arguments (see <a href="./13_integrated_test/02_writing_a_component.html">Writing a Component</a>).
+When <code>veryl test</code> runs a SystemVerilog simulator, the arguments are passed as plusargs (<code>+NAME</code> / <code>+NAME=VALUE</code>).</p>
 <h2 id="systemverilog-test"><a class="header" href="#systemverilog-test">SystemVerilog test</a></h2>
 <p>SystemVerilog test can be described with <code>inline</code> specifier.
 The top level module of the block must have the same name as the test name.</p>
@@ -709,7 +774,7 @@ embed (cocotb) py{{{
         <script src="../searcher-09f2665d.js"></script>
 
         <script src="../clipboard-1626706a.min.js"></script>
-        <script src="../highlight-c1a32737.js"></script>
+        <script src="../highlight-b53b4fa1.js"></script>
         <script src="../book-45fd71ce.js"></script>
 
         <!-- Custom JS scripts -->

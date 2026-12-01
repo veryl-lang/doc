@@ -133,7 +133,7 @@
             const path_to_root = "../../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../searchindex-91984456.js";
+            window.path_to_searchindex_js = "../../searchindex-142973f1.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-dc67cae0.js"></script>
@@ -326,6 +326,23 @@ You can define `struct` data types within module and package declarations but no
     }
 }
 </code></pre>
+<p><code>enum</code> は SystemVerilog と同様に強く型付けされています。<code>logic</code> の値や別の <code>enum</code> のバリアントなど、同じ <code>enum</code> 型でない値は、明示的な<a href="../04_expression/10_type_cast.html">型キャスト</a>なしに <code>enum</code> 変数へ代入できません。一方、<code>enum</code> の値はそのまま整数型の変数へ代入できます。</p>
+<pre><code class="language-veryl playground">module A (
+    i_a: input  logic&lt;2&gt;,
+    o_a: output logic&lt;2&gt;,
+) {
+    enum EnumA: logic&lt;2&gt; {
+        member_a,
+        member_b,
+    }
+
+    var a: EnumA;
+
+    // assign a = i_a; // error: mismatch_type
+    assign a   = i_a as EnumA;
+    assign o_a = a;
+}
+</code></pre>
 <div class="warning">
 You can define `enum` data types within module and package declarations but not interface declarations.
 </div>
@@ -432,7 +449,7 @@ You can define `union` data types within module and package declarations but not
         <script src="../../searcher-09f2665d.js"></script>
 
         <script src="../../clipboard-1626706a.min.js"></script>
-        <script src="../../highlight-c1a32737.js"></script>
+        <script src="../../highlight-b53b4fa1.js"></script>
         <script src="../../book-45fd71ce.js"></script>
 
         <!-- Custom JS scripts -->

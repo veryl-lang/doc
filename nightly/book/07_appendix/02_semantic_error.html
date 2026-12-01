@@ -133,7 +133,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-f31a796d.js";
+            window.path_to_searchindex_js = "../searchindex-ce2810ae.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-29f14ec0.js"></script>
@@ -291,6 +291,10 @@ requires a named identifier.</p>
 <h3 id="call_non_function"><a class="header" href="#call_non_function">call_non_function</a></h3>
 <p>This error is reported when a non-function symbol is called as if it were a function.
 Remove the call, or replace the symbol with an actual function.</p>
+<h3 id="clock_reset_union_member"><a class="header" href="#clock_reset_union_member">clock_reset_union_member</a></h3>
+<p>This error is reported when a union member is clock/reset-typed, or is a struct which has
+clock/reset members. Another member of the union could reinterpret the clock/reset as a
+value of another type. Move the clock/reset out of the union.</p>
 <h3 id="combinational_loop"><a class="header" href="#combinational_loop">combinational_loop</a></h3>
 <p>This error is reported when a combinational loop is detected, where the value of a
 signal depends on itself through purely combinational logic without any sequential
@@ -347,7 +351,9 @@ determined from a variable, port or parameter declaration.</p>
 <p>This error is reported when a value which is not clock/reset-typed is connected to a
 clock/reset port, or vice versa. Clock-ness and reset-ness are conferred only at a
 declaration, so the value should be bound to a clock/reset-typed signal in the parent
-(e.g. <code>let g: '_ clock = expr;</code>), and that signal should be connected.</p>
+(e.g. <code>let g: '_ clock = expr;</code>), and that signal should be connected.
+A port of a struct which has clock/reset members accepts only a value of the same struct
+type, so a value of another type should be cast to the struct type explicitly.</p>
 <h3 id="include_failure"><a class="header" href="#include_failure">include_failure</a></h3>
 <p>This error is reported when a file referenced by an <code>include</code> declaration cannot be read.
 Check the path and file permissions.</p>
@@ -392,6 +398,10 @@ other than <code>(way: inline / lang: sv)</code>.</p>
 <h3 id="invalid_enum_variant"><a class="header" href="#invalid_enum_variant">invalid_enum_variant</a></h3>
 <p>This error is reported when an enum variant’s value does not match the encoding declared
 for the enum (e.g. one-hot, gray).</p>
+<h3 id="invalid_export"><a class="header" href="#invalid_export">invalid_export</a></h3>
+<p>This error is reported when <a href="../05_language_reference/06_declaration/08_attribute.html#export-attribute"><code>export</code></a>
+attribute is attached to something other than a package or an interface, or when the
+conditions to be exported are not satisfied.</p>
 <h3 id="invalid_factor"><a class="header" href="#invalid_factor">invalid_factor</a></h3>
 <p>This error is reported when a non-value symbol (e.g. a module name) is used as a factor
 in an expression.
@@ -465,7 +475,9 @@ Use <code>$bits</code> to get the bit width of a type (e.g. <code>logic&lt;$bits
 Remove or relocate the statement.</p>
 <h3 id="invalid_tb_usage"><a class="header" href="#invalid_tb_usage">invalid_tb_usage</a></h3>
 <p>This error is reported when a <code>$tb::*</code> or <code>$comp::*</code> component is used outside a <code>#[test]</code>
-module. Move the usage inside a test module.</p>
+module. Move the usage inside a test module.
+It is also reported when a method of a <code>$comp::*</code> component or <code>$tb::runtime_args</code> is called
+outside an <code>initial</code> or <code>final</code> block.</p>
 <h3 id="invalid_test"><a class="header" href="#invalid_test">invalid_test</a></h3>
 <p>This error is reported when a <code>#[test]</code> declaration is malformed.</p>
 <h3 id="invalid_type_declaration"><a class="header" href="#invalid_type_declaration">invalid_type_declaration</a></h3>
@@ -501,7 +513,10 @@ match the declaration.</p>
 <h3 id="mismatch_type"><a class="header" href="#mismatch_type">mismatch_type</a></h3>
 <p>This error is reported when a value is used in a position that requires a different
 type. Examples include incompatible assignments and function arguments whose type does
-not match the parameter.</p>
+not match the parameter.
+An enum variable accepts only a value of the same enum type, so assigning a non-enum
+value or a value of another enum type also reports this error. Use an explicit cast
+(e.g. <code>x as EnumA</code>) if it is intended.</p>
 <h3 id="missing_clock_domain"><a class="header" href="#missing_clock_domain">missing_clock_domain</a></h3>
 <p>This error is reported when a module has multiple clocks but lacks clock domain
 annotations on its ports. Add the annotations.</p>
@@ -532,6 +547,11 @@ Add the required port connection at instantiation.</p>
 <h3 id="missing_tri"><a class="header" href="#missing_tri">missing_tri</a></h3>
 <p>This error is reported when an <code>inout</code> port is declared without the <code>tri</code> type modifier.
 Add the <code>tri</code> modifier.</p>
+<h3 id="mixed_clock_reset_struct_member"><a class="header" href="#mixed_clock_reset_struct_member">mixed_clock_reset_struct_member</a></h3>
+<p>This error is reported when a struct which has clock/reset members, nested structs
+included, has a member of another type or of another clock/reset kind (e.g. <code>clock</code> and
+<code>clock_posedge</code>). Members of the same kind with different widths are allowed. Make all
+members the same kind of clock/reset, or move the other members out of the struct.</p>
 <h3 id="mixed_function_argument"><a class="header" href="#mixed_function_argument">mixed_function_argument</a></h3>
 <p>This error is reported when both positional arguments and named arguments are used in
 the same function call. Use one style consistently.</p>
@@ -775,7 +795,7 @@ Add the <code>_</code> prefix to its name to mark it as intentionally unused, or
         <script src="../searcher-09f2665d.js"></script>
 
         <script src="../clipboard-1626706a.min.js"></script>
-        <script src="../highlight-c1a32737.js"></script>
+        <script src="../highlight-b53b4fa1.js"></script>
         <script src="../book-45fd71ce.js"></script>
 
         <!-- Custom JS scripts -->

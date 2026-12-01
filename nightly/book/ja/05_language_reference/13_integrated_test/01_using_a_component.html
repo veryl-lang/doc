@@ -133,7 +133,7 @@
             const path_to_root = "../../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../searchindex-91984456.js";
+            window.path_to_searchindex_js = "../../searchindex-142973f1.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-dc67cae0.js"></script>
@@ -369,6 +369,8 @@ module test_method_call {
 </code></pre>
 <p>式の位置での呼び出しは、それを含む文の直前に、独立したゼロ時間のステップとして実行されます。メソッドの引数は位置指定で、名前付き引数はサポートされません。</p>
 <p>メソッドは <code>var</code> 形式に限りません。<code>inst</code> したコンポーネントもゼロ時間の呼び出しを受け付けます（例: <code>iss.load("test.elf");</code>）。</p>
+<p>メソッド呼び出しは <code>initial</code> ブロックと <code>final</code> ブロックでのみ使用できます。</p>
+<p>メソッドによっては、値の代わりにクロック・リセット・変数・modport への参照を受け取り、コンポーネントが扱う信号を指定します（例：<code>rsp.attach(bus.responder);</code>）。式や選択を付けず、変数や modport そのものを渡してください。コンポーネントはそれを接続されたポートと同じように使います。すべてのクロックをこの方法で受け取るコンポーネントは、クロックを接続せずにインスタンス化します（<code>inst cnt: $comp::edge_counter;</code>）。詳細は<a href="./02_writing_a_component.html#reference-arguments">参照引数</a>を参照してください。</p>
 <h2 id="乱数シード"><a class="header" href="#乱数シード">乱数シード</a></h2>
 <p>乱数を用いるコンポーネントは、インスタンスごとに決定的なシードから乱数を導出するため、実行はそのベースシードから再現できます。既定では <code>veryl test</code> は実行ごとに新しいランダムなベースシードを引き、それを表示します（<code>Test seed: ...</code>）。実行を再現するには、その値を <code>--seed</code> で渡すか、<code>[test]</code> セクションの <code>seed</code> フィールドで固定します。</p>
 <pre><code class="language-toml">[test]
@@ -427,7 +429,7 @@ seed = 42
         <script src="../../searcher-09f2665d.js"></script>
 
         <script src="../../clipboard-1626706a.min.js"></script>
-        <script src="../../highlight-c1a32737.js"></script>
+        <script src="../../highlight-b53b4fa1.js"></script>
         <script src="../../book-45fd71ce.js"></script>
 
         <!-- Custom JS scripts -->

@@ -133,7 +133,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-91984456.js";
+            window.path_to_searchindex_js = "../searchindex-142973f1.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-dc67cae0.js"></script>
@@ -275,6 +275,30 @@
                         <h1 id="リンタ"><a class="header" href="#リンタ">リンタ</a></h1>
 <p><code>veryl check</code> あるいは <code>veryl build</code> でリントチェックができます。あるいは言語サーバはリアルタイムでのチェックを行います。</p>
 <p>全設定の説明は<a href="./01_project_configuration/03_lint.html">こちら</a>。</p>
+<h2 id="json-レポート"><a class="header" href="#json-レポート">JSON レポート</a></h2>
+<p><code>veryl check --format json</code> は、CI・エディタ・AI エージェント向けに、診断結果を機械可読なレポートとして標準出力に書き出します。</p>
+<pre><code class="language-console">$ veryl check --format json
+</code></pre>
+<pre><code class="language-text">{
+  "format_version": 1,
+  "success": false,
+  "error_count": 0,
+  "warning_count": 1,
+  "diagnostics": [
+    {
+      "code": "unused_variable",
+      "severity": "warning",
+      "message": "\"a\" is unused",
+      "path": "src/top.veryl",
+      "line": 2,
+      "column": 9,
+      "help": "add prefix `_` to unused variable name",
+      "url": "https://doc.veryl-lang.org/book/07_appendix/02_semantic_error.html#unused_variable"
+    }
+  ]
+}
+</code></pre>
+<p><code>code</code> は<a href="../07_appendix/02_semantic_error.html">セマンティックエラー</a>に記載された名前で、<code>path</code> はプロジェクトルートからの相対パスです。診断結果は、報告されたジェネリックインスタンスのインスタンス化箇所などの <code>related</code> な診断結果を持つこともあります。<code>--format-version</code> はレポート形式のバージョンを指定します。現在は <code>1</code> のみサポートされています。</p>
 
                     </main>
 
@@ -328,7 +352,7 @@
         <script src="../searcher-09f2665d.js"></script>
 
         <script src="../clipboard-1626706a.min.js"></script>
-        <script src="../highlight-c1a32737.js"></script>
+        <script src="../highlight-b53b4fa1.js"></script>
         <script src="../book-45fd71ce.js"></script>
 
         <!-- Custom JS scripts -->

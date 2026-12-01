@@ -133,7 +133,7 @@
             const path_to_root = "../../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../searchindex-f31a796d.js";
+            window.path_to_searchindex_js = "../../searchindex-ce2810ae.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-29f14ec0.js"></script>
@@ -333,6 +333,25 @@ Otherwise, it is assigned automatically.</p>
     }
 }
 </code></pre>
+<p>An <code>enum</code> is strongly typed like SystemVerilog.
+A value which is not of the same <code>enum</code> type, such as a <code>logic</code> value or a variant of another <code>enum</code>, can’t be assigned to an <code>enum</code> variable without an explicit <a href="../04_expression/10_type_cast.html">type cast</a>.
+On the other hand, an <code>enum</code> value can be assigned to an integral variable as is.</p>
+<pre><code class="language-veryl playground">module A (
+    i_a: input  logic&lt;2&gt;,
+    o_a: output logic&lt;2&gt;,
+) {
+    enum EnumA: logic&lt;2&gt; {
+        member_a,
+        member_b,
+    }
+
+    var a: EnumA;
+
+    // assign a = i_a; // error: mismatch_type
+    assign a   = i_a as EnumA;
+    assign o_a = a;
+}
+</code></pre>
 <div class="warning">
 You can define `enum` data types within module and package declarations but not interface declarations.
 </div>
@@ -442,7 +461,7 @@ You can define `union` data types within module and package declarations but not
         <script src="../../searcher-09f2665d.js"></script>
 
         <script src="../../clipboard-1626706a.min.js"></script>
-        <script src="../../highlight-c1a32737.js"></script>
+        <script src="../../highlight-b53b4fa1.js"></script>
         <script src="../../book-45fd71ce.js"></script>
 
         <!-- Custom JS scripts -->

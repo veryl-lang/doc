@@ -133,7 +133,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-91984456.js";
+            window.path_to_searchindex_js = "../searchindex-142973f1.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-dc67cae0.js"></script>
@@ -295,7 +295,7 @@ module test_ignored {
     }
 }
 </code></pre>
-<h2 id="ネイティブテスト"><a class="header" href="#ネイティブテスト">ネイティブテスト</a></h2>
+<h2 id="native-test"><a class="header" href="#native-test">ネイティブテスト</a></h2>
 <p>ネイティブテストでは、SystemVerilogの埋め込みや外部フレームワークを使わずに、Verylで直接テストベンチを記述できます。<code>#[test(test_name)]</code> 属性が付けられたモジュール（<code>embed</code> 宣言なし）がネイティブテストとして扱われます。</p>
 <p>以下のテストベンチコンポーネントが利用可能です。</p>
 <ul>
@@ -304,6 +304,7 @@ module test_ignored {
 <li><code>$tb::file</code> — 出力ファイルを書き込むためのファイルハンドル</li>
 <li><code>$tb::random</code> — 乱数生成器（値の型をジェネリック引数として指定）</li>
 <li><code>$tb::queue</code> — キュー (要素の型と容量をジェネリック引数として指定)</li>
+<li><code>$tb::runtime_args</code> — <code>veryl test</code> に与えられた実行時引数</li>
 </ul>
 <p>組み込みのコンポーネントに加えて、Rust で記述した検証コンポーネントを <code>$comp</code> 名前空間を通じて使用できます。<a href="./13_integrated_test/01_using_a_component.html">コンポーネントを使う</a> を参照してください。</p>
 <p>また、以下のシステム関数が <code>initial</code> ブロック内で使用できます。</p>
@@ -349,10 +350,12 @@ module test_counter {
 }
 </code></pre>
 <h3 id="テストベンチメソッド"><a class="header" href="#テストベンチメソッド">テストベンチメソッド</a></h3>
-<p><code>clock_gen</code> はクロックサイクルを進める <code>next</code> メソッドを提供します。</p>
+<p><code>clock_gen</code> はクロックサイクルを進める <code>next</code> と <code>start</code> メソッドを提供します：</p>
 <ul>
 <li><code>clk.next()</code> — クロックを1サイクル進める</li>
 <li><code>clk.next(N)</code> — クロックを <code>N</code> サイクル進める</li>
+<li><code>clk.start()</code> — テストが終わるまでクロックを動かし続ける（<a href="#running-the-clock-until-the-test-ends">テストが終わるまでクロックを動かす</a>を参照）</li>
+<li><code>clk.start(N)</code> — <code>clk.start()</code> と同じだが、<code>N</code> サイクルを超えて動くとテストを失敗させる</li>
 </ul>
 <p><code>reset_gen</code> はリセットをアサートする <code>assert</code> メソッドを提供します。</p>
 <ul>
@@ -393,6 +396,28 @@ module test_multi_initial {
         clk.next(8);
         $assert(done == 1);
         $finish();
+    }
+}
+</code></pre>
+<h3 id="running-the-clock-until-the-test-ends"><a class="header" href="#running-the-clock-until-the-test-ends">テストが終わるまでクロックを動かす</a></h3>
+<p><code>clk.start()</code> は、結果を検査する<a href="./13_integrated_test/01_using_a_component.html">コンポーネント</a>のように、固定のサイクル数以外のものでテストの終了が決まる場合に使います。<code>clk.start()</code> はすぐに戻り、クロックはすべての <code>initial</code> ブロックが終了した後も、<code>$finish()</code>、コンポーネントの <code>finish</code> 要求、または失敗が起きるまで動き続けます。<code>clk.start()</code> の後の <code>clk.next(N)</code> は、動いているクロックのエッジを <code>N</code> 回待ちます。<code>clk.start(N)</code> は、終了しないテストへの安全策として、<code>N</code> サイクル以内に終了しなければテストを失敗させます。</p>
+<pre><code class="language-veryl">#[test(test_component_driven)]
+module test_component_driven {
+    inst clk: $tb::clock_gen;
+    inst rst: $tb::reset_gen ( clk );
+
+    var req: logic;
+    var ack: logic;
+
+    inst dut: Peripheral ( clk, rst, req, ack );
+
+    // Requests `finish` once all the checks have passed
+    inst chk: $comp::my_checker ( clk, req, ack );
+
+    initial {
+        clk.start(100000); // fail if `chk` has not requested `finish` within 100000 cycles
+        rst.assert();
+        req = 1;
     }
 }
 </code></pre>
@@ -601,6 +626,39 @@ module test_scoreboard {
 }
 </code></pre>
 <p>空のキューを <code>pop_*</code> / <code>front</code> / <code>back</code> で読み出すと、要素の型が 4 値型なら X、2 値型なら 0 が返り、空のキューに対する <code>drop_*</code> は何もしません。満杯のキューに追加した値は破棄されます。いずれの場合もエラーにはなりません。</p>
+<h3 id="runtime-arguments"><a class="header" href="#runtime-arguments">実行時引数</a></h3>
+<p>実行時引数を使うと、シナリオ名や繰り返し回数など、テストを実行するときに選んだ値をテストに与えられます。実行時引数は <code>veryl test</code> の <code>--runtime-arg</code> オプションで与えます：</p>
+<pre><code>veryl test --runtime-arg VERBOSE --runtime-arg ROUNDS=4 --runtime-arg TESTNAME=random_test
+</code></pre>
+<ul>
+<li><code>NAME</code> はフラグを、<code>NAME=VALUE</code> は値を与えます。</li>
+<li>同じ名前が複数回与えられた場合は、最後のものが優先されます。</li>
+<li>コマンドが実行するすべてのテストが同じ引数を受け取ります。</li>
+</ul>
+<p>ネイティブテストでは <code>$tb::runtime_args</code> で読み出します。<code>var</code> で宣言し、そのメソッドは <code>initial</code> と <code>final</code> ブロックの中でのみ呼び出せます：</p>
+<ul>
+<li><code>args.exists(name)</code> — <code>name</code> がフラグまたは値として与えられていれば 1、そうでなければ 0 を返す</li>
+<li><code>args.get_int(name, default)</code> — <code>name</code> の値を整数として返す。<code>name</code> が与えられていなければ <code>default</code> を返す</li>
+<li><code>args.get_string(name, default)</code> — <code>name</code> の値を文字列として返す。<code>name</code> が与えられていなければ <code>default</code> を返す</li>
+</ul>
+<pre><code class="language-veryl playground">#[test(test_runtime_args)]
+module test_runtime_args {
+    var args     : $tb::runtime_args;
+    var rounds   : u32              ;
+    var test_name: string           ;
+
+    initial {
+        rounds    = args.get_int("ROUNDS", 2);
+        test_name = args.get_string("TESTNAME", "basic_test");
+        if args.exists("VERBOSE") == 1 {
+            $display("%s: %0d rounds", test_name, rounds);
+        }
+        $finish();
+    }
+}
+</code></pre>
+<p>整数値は 10 進数、または <code>0x</code> / <code>0b</code> プレフィックス付きで書きます（<code>4</code>、<code>-3</code>、<code>0xdead_beef</code>）。整数でない値や収まらない値はテストを失敗させます。上の <code>test_name</code> のように <code>initial</code> / <code>final</code> ブロックでのみ代入される <code>string</code> 変数はそのテキストを保持でき、<code>==</code> / <code>!=</code> での比較、<code>%s</code> での表示、コンポーネントのメソッドや <code>$tb::file</code> への受け渡しができます。</p>
+<p>コンポーネントも同じ引数を読み出せます（<a href="./13_integrated_test/02_writing_a_component.html">コンポーネントの作成</a>を参照）。<code>veryl test</code> が SystemVerilog シミュレータを実行する場合、引数は plusarg（<code>+NAME</code> / <code>+NAME=VALUE</code>）として渡されます。</p>
 <h2 id="systemverilogテスト"><a class="header" href="#systemverilogテスト">SystemVerilogテスト</a></h2>
 <p>SystemVerilog テストは <code>inline</code> 指定子で記述することができます。ブロックのトップレベルモジュールはテスト名と同じでなければなりません。</p>
 <p><code>$info</code>、<code>$warning</code>、<code>$error</code>、<code>$fatal</code> システム関数によるメッセージは Veryl コンパイラにより実行ログとして表示されます。<code>$error</code> と <code>$fatal</code> の呼び出しはテストの失敗として扱われます。</p>
@@ -674,7 +732,7 @@ embed (cocotb) py{{{
         <script src="../searcher-09f2665d.js"></script>
 
         <script src="../clipboard-1626706a.min.js"></script>
-        <script src="../highlight-c1a32737.js"></script>
+        <script src="../highlight-b53b4fa1.js"></script>
         <script src="../book-45fd71ce.js"></script>
 
         <!-- Custom JS scripts -->

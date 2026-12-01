@@ -133,7 +133,7 @@
             const path_to_root = "../../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../searchindex-f31a796d.js";
+            window.path_to_searchindex_js = "../../searchindex-ce2810ae.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-29f14ec0.js"></script>
@@ -329,6 +329,32 @@ There are 5 variants to specify reset polarity and synchronicity.</p>
     }
 }
 </code></pre>
+<h2 id="clock--reset-in-struct"><a class="header" href="#clock--reset-in-struct">Clock / Reset in Struct</a></h2>
+<p>A struct can have clock and reset members.
+All members of such a struct, including its nested structs, must be the same kind of clock or reset, while their widths may differ (see <a href="../../07_appendix/02_semantic_error.html#mixed_clock_reset_struct_member"><code>mixed_clock_reset_struct_member</code></a>).
+A bit select or a part select of such a struct keeps the kind, so it can be connected to a clock/reset port directly.</p>
+<pre><code class="language-veryl playground">module ModuleA (
+    i_clk: input clock&lt;2&gt;,
+) {
+    struct Clocks {
+        a: clock   ,
+        b: clock&lt;2&gt;,
+    }
+
+    var clks: Clocks;
+
+    assign clks.a = i_clk[0];
+    assign clks.b = i_clk;
+
+    inst u: ModuleB (
+        i_clk: clks[1],
+    );
+}
+
+module ModuleB (
+    i_clk: input clock,
+) {}
+</code></pre>
 <h2 id="default-clock--reset"><a class="header" href="#default-clock--reset">Default Clock / Reset</a></h2>
 <p>In some cases, there are some clocks, but only single clock is used in all <code>always_ff</code>.
 For such case, <code>default</code> type modifier can be used to specify the default clock and reset explicitly.</p>
@@ -444,7 +470,7 @@ module ModuleB (
         <script src="../../searcher-09f2665d.js"></script>
 
         <script src="../../clipboard-1626706a.min.js"></script>
-        <script src="../../highlight-c1a32737.js"></script>
+        <script src="../../highlight-b53b4fa1.js"></script>
         <script src="../../book-45fd71ce.js"></script>
 
         <!-- Custom JS scripts -->
