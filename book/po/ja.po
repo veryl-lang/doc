@@ -3028,10 +3028,124 @@ msgstr ""
 "ような SystemVerilog のシステム関数も使えます。"
 
 #: src/05_language_reference/04_expression/02_function_call.md:20
+msgid "System Function"
+msgstr "システム関数"
+
+#: src/05_language_reference/04_expression/02_function_call.md:22
+msgid ""
+"The following system tasks and functions of SystemVerilog (IEEE Std "
+"1800-2023 Clause 20 and 21) can be used, and they are emitted to "
+"SystemVerilog as is. Note that the native simulator supports only a part of "
+"them. In addition, `$assert` and `$assert_continue` are available for "
+"[native test](../13_integrated_test.md#native-test)."
+msgstr ""
+"以下の SystemVerilog のシステムタスクとシステム関数（IEEE Std 1800-2023 "
+"Clause 20 および 21）を使用でき、そのまま SystemVerilog に出力されます。ただ"
+"し、ネイティブシミュレータがサポートするのはその一部だけです。また、[ネイティ"
+"ブテスト](../13_integrated_test.md#native-test)用に `$assert` と `"
+"$assert_continue` も使用できます。"
+
+#: src/05_language_reference/04_expression/02_function_call.md:26
+msgid "Category"
+msgstr "分類"
+
+#: src/05_language_reference/04_expression/02_function_call.md:26
+msgid "Functions"
+msgstr "関数"
+
+#: src/05_language_reference/04_expression/02_function_call.md:28
+msgid "Simulation control system tasks"
+msgstr "シミュレーション制御"
+
+#: src/05_language_reference/04_expression/02_function_call.md:29
+msgid "Simulation time system functions"
+msgstr "シミュレーション時間"
+
+#: src/05_language_reference/04_expression/02_function_call.md:30
+msgid "Timescale system tasks and system functions"
+msgstr "タイムスケール"
+
+#: src/05_language_reference/04_expression/02_function_call.md:31
+msgid "Conversion functions"
+msgstr "変換"
+
+#: src/05_language_reference/04_expression/02_function_call.md:32
+msgid "Data query functions"
+msgstr "データ問い合わせ"
+
+#: src/05_language_reference/04_expression/02_function_call.md:33
+msgid "Array query functions"
+msgstr "配列問い合わせ"
+
+#: src/05_language_reference/04_expression/02_function_call.md:34
+msgid "Math functions"
+msgstr "数学関数"
+
+#: src/05_language_reference/04_expression/02_function_call.md:35
+msgid "Bit vector system functions"
+msgstr "ビットベクタ"
+
+#: src/05_language_reference/04_expression/02_function_call.md:36
+msgid "Severity system tasks"
+msgstr "重大度"
+
+#: src/05_language_reference/04_expression/02_function_call.md:37
+msgid "Assertion control system tasks"
+msgstr "アサーション制御"
+
+#: src/05_language_reference/04_expression/02_function_call.md:38
+msgid "Sampled value system functions"
+msgstr "サンプル値"
+
+#: src/05_language_reference/04_expression/02_function_call.md:39
+msgid "Built-in coverage access system functions"
+msgstr "組み込みカバレッジアクセス"
+
+#: src/05_language_reference/04_expression/02_function_call.md:40
+msgid "Predefined coverage system tasks and system functions"
+msgstr "定義済みカバレッジ"
+
+#: src/05_language_reference/04_expression/02_function_call.md:41
+msgid "Probabilistic distribution functions"
+msgstr "確率分布"
+
+#: src/05_language_reference/04_expression/02_function_call.md:42
+msgid "Stochastic analysis tasks and functions"
+msgstr "確率的解析"
+
+#: src/05_language_reference/04_expression/02_function_call.md:43
+msgid "Programmable logic array modeling system tasks"
+msgstr "PLA モデリング"
+
+#: src/05_language_reference/04_expression/02_function_call.md:44
+msgid "Miscellaneous tasks and functions"
+msgstr "その他"
+
+#: src/05_language_reference/04_expression/02_function_call.md:45
+msgid "Input/output system tasks and system functions"
+msgstr "入出力"
+
+#: src/05_language_reference/04_expression/02_function_call.md:46
+msgid "Loading memory array data from a file"
+msgstr "ファイルからのメモリ配列データの読み込み"
+
+#: src/05_language_reference/04_expression/02_function_call.md:47
+msgid "Writing memory array data to a file"
+msgstr "ファイルへのメモリ配列データの書き出し"
+
+#: src/05_language_reference/04_expression/02_function_call.md:48
+msgid "Command line input"
+msgstr "コマンドライン入力"
+
+#: src/05_language_reference/04_expression/02_function_call.md:49
+msgid "Value change dump (VCD) files"
+msgstr "VCD ファイル"
+
+#: src/05_language_reference/04_expression/02_function_call.md:51
 msgid "Named Argument"
 msgstr "名前付き引数"
 
-#: src/05_language_reference/04_expression/02_function_call.md:22
+#: src/05_language_reference/04_expression/02_function_call.md:53
 msgid ""
 "If a function has many arguments, function call with named arguments is "
 "useful. Named arguments can't be used with positional arguments at the same "
@@ -3040,7 +3154,7 @@ msgstr ""
 "多くの引数を持つ関数では、名前付き引数による関数呼び出しが便利です。名前付き"
 "引数と位置引数を混在させることはできません。"
 
-#: src/05_language_reference/04_expression/02_function_call.md:25
+#: src/05_language_reference/04_expression/02_function_call.md:56
 msgid ""
 "```veryl,playground\n"
 "module ModuleA {\n"
@@ -3453,10 +3567,60 @@ msgstr ""
 "ルトではアトリビュートは無視され、以下の設定がある場合のみ出力されます。"
 
 #: src/05_language_reference/05_statement/04_case_switch.md:73
+msgid "Wildcard and Range"
+msgstr "ワイルドカードと範囲"
+
+#: src/05_language_reference/05_statement/04_case_switch.md:75
+msgid ""
+"As with [Case / Switch expression](../04_expression/05_case_switch.md), x/z "
+"bits in a value act as wildcards, and a range like `..=` can be used as a "
+"value. A `case` statement with them is emitted as `case (...) inside` in "
+"SystemVerilog."
+msgstr ""
+"[Case / Switch 式](../04_expression/05_case_switch.md)と同様に、値の x/z の"
+"ビットはワイルドカードとして働き、`..=` のような範囲も値として使えます。これ"
+"らを含む `case` 文は、SystemVerilog では `case (...) inside` として出力されま"
+"す。"
+
+#: src/05_language_reference/05_statement/04_case_switch.md:78
+msgid ""
+"```veryl,playground\n"
+"module ModuleA {\n"
+"    let a: logic<8> = 8'h00;\n"
+"    var b: logic<8>;\n"
+"\n"
+"    always_comb {\n"
+"        case a {\n"
+"            8'b0000_00xx   : b = 8'd1; // matches 0 to 3\n"
+"            8'b0001_xxxx   : b = 8'd2;\n"
+"            8'd100..=8'd200: b = 8'd3;\n"
+"            default        : b = 8'd0;\n"
+"        }\n"
+"    }\n"
+"}\n"
+"```"
+msgstr ""
+"```veryl,playground\n"
+"module ModuleA {\n"
+"    let a: logic<8> = 8'h00;\n"
+"    var b: logic<8>;\n"
+"\n"
+"    always_comb {\n"
+"        case a {\n"
+"            8'b0000_00xx   : b = 8'd1; // 0 から 3 にマッチ\n"
+"            8'b0001_xxxx   : b = 8'd2;\n"
+"            8'd100..=8'd200: b = 8'd3;\n"
+"            default        : b = 8'd0;\n"
+"        }\n"
+"    }\n"
+"}\n"
+"```"
+
+#: src/05_language_reference/05_statement/04_case_switch.md:94
 msgid "Concatenation in left-hand side"
 msgstr "左辺でのビット連結"
 
-#: src/05_language_reference/05_statement/04_case_switch.md:75
+#: src/05_language_reference/05_statement/04_case_switch.md:96
 msgid ""
 "If you want to use bit concatenation in left-hand of case/switch, "
 "surrounding `{}` is necessary, even if the statement is single."
@@ -3464,7 +3628,7 @@ msgstr ""
 "case/switchの左辺でビット連結を使用する場合、文が1つだけであっても `{}` で囲"
 "む必要があります。"
 
-#: src/05_language_reference/05_statement/04_case_switch.md:78
+#: src/05_language_reference/05_statement/04_case_switch.md:99
 msgid ""
 "```veryl,playground\n"
 "module ModuleA {\n"
@@ -4339,6 +4503,50 @@ msgid ""
 msgstr ""
 "`skip`: `veryl fmt` はモジュール、インターフェース、パッケージをフォーマット"
 "しない"
+
+#: src/05_language_reference/06_declaration/08_attribute.md:358
+msgid "`enum_member_prefix` Attribute"
+msgstr "`enum_member_prefix` アトリビュート"
+
+#: src/05_language_reference/06_declaration/08_attribute.md:360
+msgid ""
+"An enum member is emitted in SystemVerilog with the enum name as its prefix "
+"(e.g. `State::Idle` is emitted as `State_Idle`). `enum_member_prefix` "
+"attribute changes the prefix."
+msgstr ""
+"enum のメンバーは、SystemVerilog では enum 名をプレフィックスとして出力されま"
+"す（例：`State::Idle` は `State_Idle` として出力されます）。"
+"`enum_member_prefix` アトリビュートはこのプレフィックスを変更します。"
+
+#: src/05_language_reference/06_declaration/08_attribute.md:363
+msgid ""
+"```veryl,playground\n"
+"module ModuleA {\n"
+"    #[enum_member_prefix(ST)]\n"
+"    enum State: logic<2> {\n"
+"        Idle, // emitted as `ST_Idle`\n"
+"        Run,\n"
+"        Done,\n"
+"    }\n"
+"\n"
+"    var s: State;\n"
+"    assign s = State::Idle;\n"
+"}\n"
+"```"
+msgstr ""
+"```veryl,playground\n"
+"module ModuleA {\n"
+"    #[enum_member_prefix(ST)]\n"
+"    enum State: logic<2> {\n"
+"        Idle, // `ST_Idle` として出力される\n"
+"        Run,\n"
+"        Done,\n"
+"    }\n"
+"\n"
+"    var s: State;\n"
+"    assign s = State::Idle;\n"
+"}\n"
+"```"
 
 #: src/05_language_reference/06_declaration/09_generate.md:3
 msgid ""
@@ -22098,9 +22306,6 @@ msgstr ""
 
 #~ msgid "`always_comb x = expr;`"
 #~ msgstr "`always_comb x = expr;`"
-
-#~ msgid "Category"
-#~ msgstr "カテゴリ"
 
 #~ msgid "Assignment Context"
 #~ msgstr "代入コンテキスト"
