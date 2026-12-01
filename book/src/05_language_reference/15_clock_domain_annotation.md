@@ -33,12 +33,12 @@ module ModuleA (
 }
 ```
 
-`'_` is a special clock domain which means implicit clock domain.
-This can be used to specify that some clocks belong the same implicit clock domain.
+`'_` is a special clock domain which means the default clock domain.
+This can be used to specify that some clocks belong the same default clock domain.
 
 ```veryl,playground
 module ModuleA (
-    // all signals belong implicit clock domain
+    // all signals belong to the default clock domain
     i_clk   : input  '_ clock,
     i_clk_x2: input  '_ clock,
     i_dat   : input     logic,
@@ -60,11 +60,12 @@ interface InterfaceA {}
 
 ## Clock domain inference
 
-Variables declared without clock domain annotation can have their domain inferred automatically.
-The domain is inferred from the right-hand side of `assign` statements or the clock of `always_ff` blocks.
+Variables, `let` declarations and instances declared without clock domain annotation have their domain inferred from the right-hand side of combinational assignments or the clock of `always_ff` blocks.
+If nothing infers it, the domain is the default clock domain.
+A combinational assignment in an `unsafe (cdc)` block doesn't infer the domain, because the crossing is declared there.
 
-Note that clock domain annotation on port declarations cannot be omitted even if inference is possible,
-because port declarations are public interfaces and should be explicit.
+Ports without annotation and declarations annotated `'_` are never inferred; they belong to the default clock domain.
+Port declarations are public interfaces, so an output port driven from another clock domain must be annotated explicitly.
 
 ```veryl,playground
 module ModuleA (

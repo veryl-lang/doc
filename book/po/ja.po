@@ -299,7 +299,7 @@ msgstr "デフォルトパラメータ"
 msgid "Prototype"
 msgstr "プロトタイプ"
 
-#: src/SUMMARY.md:71 src/02_features.md:207
+#: src/SUMMARY.md:71 src/02_features.md:211
 #: src/05_language_reference/15_clock_domain_annotation.md:1
 msgid "Clock Domain Annotation"
 msgstr "クロックドメインアノテーション"
@@ -2837,10 +2837,20 @@ msgstr ""
 "セットを明示することができます。"
 
 #: src/05_language_reference/03_data_type/04_clock_reset.md:113
+msgid ""
+"The default clock and reset may belong to different clock domains. They are "
+"checked where an `always_ff` uses them, and `unsafe (cdc)` can suppress the "
+"check."
+msgstr ""
+"デフォルトクロックとデフォルトリセットは異なるクロックドメインに属していても"
+"構いません。これらは `always_ff` で使われる箇所で検査され、その検査は "
+"`unsafe (cdc)` で抑制できます。"
+
+#: src/05_language_reference/03_data_type/04_clock_reset.md:116
 msgid "Reset Value Literal"
 msgstr "リセット値リテラル"
 
-#: src/05_language_reference/03_data_type/04_clock_reset.md:115
+#: src/05_language_reference/03_data_type/04_clock_reset.md:118
 msgid ""
 "`reset_active` and `reset_inactive` are literals to represent the active and "
 "inactive values of a reset. They can be used to describe reset values "
@@ -2851,15 +2861,15 @@ msgstr ""
 "表すリテラルです。リセットの極性に依存せずにリセット値を記述するために使えま"
 "す。実際の値は相手側のリセット型によって決まります。"
 
-#: src/05_language_reference/03_data_type/04_clock_reset.md:119
+#: src/05_language_reference/03_data_type/04_clock_reset.md:122
 msgid "Counterpart type"
 msgstr "相手側の型"
 
-#: src/05_language_reference/03_data_type/04_clock_reset.md:123
+#: src/05_language_reference/03_data_type/04_clock_reset.md:126
 msgid "specified by the build option"
 msgstr "ビルドオプションで指定"
 
-#: src/05_language_reference/03_data_type/04_clock_reset.md:125
+#: src/05_language_reference/03_data_type/04_clock_reset.md:128
 msgid ""
 "A reset value literal can be used only as a standalone factor (parentheses "
 "are allowed) in the following places:"
@@ -2867,23 +2877,23 @@ msgstr ""
 "リセット値リテラルは、他の演算と組み合わせずに単体で (括弧で囲むのは可) 以"
 "下の場所でのみ使えます。"
 
-#: src/05_language_reference/03_data_type/04_clock_reset.md:127
+#: src/05_language_reference/03_data_type/04_clock_reset.md:130
 msgid "connection to an input port of an instance"
 msgstr "インスタンスの入力ポートへの接続"
 
-#: src/05_language_reference/03_data_type/04_clock_reset.md:128
+#: src/05_language_reference/03_data_type/04_clock_reset.md:131
 msgid "right-hand side of an assignment"
 msgstr "代入の右辺"
 
-#: src/05_language_reference/03_data_type/04_clock_reset.md:129
+#: src/05_language_reference/03_data_type/04_clock_reset.md:132
 msgid "initial value of `let` declaration with an explicit type"
 msgstr "型を明示した `let` 宣言の初期値"
 
-#: src/05_language_reference/03_data_type/04_clock_reset.md:130
+#: src/05_language_reference/03_data_type/04_clock_reset.md:133
 msgid "operand of `==` and `!=` whose other operand is a variable reference"
 msgstr "もう一方のオペランドが変数参照である `==` と `!=` のオペランド"
 
-#: src/05_language_reference/03_data_type/04_clock_reset.md:132
+#: src/05_language_reference/03_data_type/04_clock_reset.md:135
 msgid ""
 "The counterpart must be declared with a reset type keyword directly. If the "
 "reset type is given through a type definition or a type parameter, the "
@@ -8445,17 +8455,18 @@ msgstr ""
 
 #: src/05_language_reference/15_clock_domain_annotation.md:36
 msgid ""
-"`'_` is a special clock domain which means implicit clock domain. This can "
-"be used to specify that some clocks belong the same implicit clock domain."
+"`'_` is a special clock domain which means the default clock domain. This "
+"can be used to specify that some clocks belong the same default clock domain."
 msgstr ""
-"`'_` は暗黙のクロックドメインを表す特別なクロックドメインです。これは複数のク"
-"ロックが同じ暗黙のクロックドメインに所属することを示すために使用できます。"
+"`'_` はデフォルトのクロックドメインを表す特別なクロックドメインです。これは複"
+"数のクロックが同じデフォルトのクロックドメインに所属することを示すために使用"
+"できます。"
 
 #: src/05_language_reference/15_clock_domain_annotation.md:39
 msgid ""
 "```veryl,playground\n"
 "module ModuleA (\n"
-"    // all signals belong implicit clock domain\n"
+"    // all signals belong to the default clock domain\n"
 "    i_clk   : input  '_ clock,\n"
 "    i_clk_x2: input  '_ clock,\n"
 "    i_dat   : input     logic,\n"
@@ -8467,7 +8478,7 @@ msgid ""
 msgstr ""
 "```veryl,playground\n"
 "module ModuleA (\n"
-"    // 全ての信号は暗黙のクロックドメインに所属\n"
+"    // 全ての信号はデフォルトのクロックドメインに所属\n"
 "    i_clk   : input  '_ clock,\n"
 "    i_clk_x2: input  '_ clock,\n"
 "    i_dat   : input     logic,\n"
@@ -8488,24 +8499,32 @@ msgstr "クロックドメインの推論"
 
 #: src/05_language_reference/15_clock_domain_annotation.md:63
 msgid ""
-"Variables declared without clock domain annotation can have their domain "
-"inferred automatically. The domain is inferred from the right-hand side of "
-"`assign` statements or the clock of `always_ff` blocks."
+"Variables, `let` declarations and instances declared without clock domain "
+"annotation have their domain inferred from the right-hand side of "
+"combinational assignments or the clock of `always_ff` blocks. If nothing "
+"infers it, the domain is the default clock domain. A combinational "
+"assignment in an `unsafe (cdc)` block doesn't infer the domain, because the "
+"crossing is declared there."
 msgstr ""
-"クロックドメインアノテーションなしで宣言された変数は、ドメインを自動的に推論"
-"できます。ドメインは `assign` 文の右辺または `always_ff` ブロックのクロックか"
-"ら推論されます。"
+"クロックドメインアノテーションなしで宣言された変数・`let` 宣言・インスタンス"
+"は、組み合わせ代入の右辺または `always_ff` ブロックのクロックからドメインが推"
+"論されます。何からも推論されない場合、ドメインはデフォルトのクロックドメイン"
+"になります。`unsafe (cdc)` ブロック内の組み合わせ代入では、そこでクロックドメ"
+"インの乗せ換えが宣言されているため、ドメインは推論されません。"
 
-#: src/05_language_reference/15_clock_domain_annotation.md:66
+#: src/05_language_reference/15_clock_domain_annotation.md:67
 msgid ""
-"Note that clock domain annotation on port declarations cannot be omitted "
-"even if inference is possible, because port declarations are public "
-"interfaces and should be explicit."
+"Ports without annotation and declarations annotated `'_` are never inferred; "
+"they belong to the default clock domain. Port declarations are public "
+"interfaces, so an output port driven from another clock domain must be "
+"annotated explicitly."
 msgstr ""
-"ポート宣言は公開インターフェースであり明示的であるべきなので、推論が可能な場"
-"合でもポート宣言のクロックドメインアノテーションは省略できません。"
+"アノテーションのないポートと `'_` を付けた宣言は推論されず、デフォルトのク"
+"ロックドメインに属します。ポート宣言は公開インターフェースなので、別のクロッ"
+"クドメインから駆動される出力ポートには明示的にアノテーションを付ける必要があ"
+"ります。"
 
-#: src/05_language_reference/15_clock_domain_annotation.md:69
+#: src/05_language_reference/15_clock_domain_annotation.md:70
 msgid ""
 "```veryl,playground\n"
 "module ModuleA (\n"
