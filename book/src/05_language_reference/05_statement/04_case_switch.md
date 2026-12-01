@@ -70,10 +70,10 @@ So these attributes are ignored by default, and if there is the following config
 emit_cond_type = true
 ```
 
-## Wildcard & Range Matching (`case inside`)
+## Wildcard and Range
 
-Just like `case` expressions, `case` statements support wildcard bit-pattern matching with `x` (and `z`) as well as range matching with `..=`.
-When wildcard bit literals or ranges are present in any case arm, the Veryl compiler automatically transpiles the statement into SystemVerilog's IEEE 1800 `case (...) inside` statement.
+As with [Case / Switch expression](../04_expression/05_case_switch.md), x/z bits in a value act as wildcards, and a range like `..=` can be used as a value.
+A `case` statement with them is emitted as `case (...) inside` in SystemVerilog.
 
 ```veryl,playground
 module ModuleA {
@@ -82,9 +82,9 @@ module ModuleA {
 
     always_comb {
         case a {
-            8'b0000_00xx   : b = 8'd1; // Matches 8'b0000_0000 through 8'b0000_0011
-            8'b0001_xxxx   : b = 8'd2; // Matches any 8'b0001_????
-            8'd100..=8'd200: b = 8'd3; // Matches range [100:200]
+            8'b0000_00xx   : b = 8'd1; // matches 0 to 3
+            8'b0001_xxxx   : b = 8'd2;
+            8'd100..=8'd200: b = 8'd3;
             default        : b = 8'd0;
         }
     }
