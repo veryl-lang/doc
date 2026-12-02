@@ -133,7 +133,7 @@
             const path_to_root = "../../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../searchindex-f31a796d.js";
+            window.path_to_searchindex_js = "../../searchindex-4aee3b4c.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-29f14ec0.js"></script>
@@ -378,6 +378,11 @@ module test_method_call {
 <p>An expression-position call runs just before its enclosing statement, as its own zero-time step.
 Method arguments are positional; named arguments are not supported.</p>
 <p>Methods are not limited to the <code>var</code> form: an <code>inst</code> component takes zero-time calls too (e.g. <code>iss.load("test.elf");</code>).</p>
+<p>Method calls are allowed only in <code>initial</code> and <code>final</code> blocks.</p>
+<p>Some methods take a reference to a clock, a reset, a variable or a modport instead of a value, telling the component which signals to work on (e.g. <code>rsp.attach(bus.responder);</code>).
+Pass the variable or the modport itself, without an expression or a select; the component then uses it like a connected port.
+A component taking all its clocks this way is instantiated without a clock connection (<code>inst cnt: $comp::edge_counter;</code>).
+See <a href="./02_writing_a_component.html#reference-arguments">Reference arguments</a> for the details.</p>
 <h2 id="random-seed"><a class="header" href="#random-seed">Random seed</a></h2>
 <p>A component that uses randomization derives it from a deterministic per-instance seed, so a run can be reproduced from its base seed.
 By default <code>veryl test</code> draws a fresh random base seed each run and prints it (<code>Test seed: ...</code>); to reproduce a run, pass that value with <code>--seed</code>, or pin it with the <code>seed</code> field in the <code>[test]</code> section.</p>
@@ -437,7 +442,7 @@ seed = 42
         <script src="../../searcher-09f2665d.js"></script>
 
         <script src="../../clipboard-1626706a.min.js"></script>
-        <script src="../../highlight-c1a32737.js"></script>
+        <script src="../../highlight-b53b4fa1.js"></script>
         <script src="../../book-45fd71ce.js"></script>
 
         <!-- Custom JS scripts -->

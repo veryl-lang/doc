@@ -133,7 +133,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-f31a796d.js";
+            window.path_to_searchindex_js = "../searchindex-4aee3b4c.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-29f14ec0.js"></script>
@@ -276,6 +276,32 @@
 <p>Lint check is executed at <code>veryl check</code> or <code>veryl build</code>.
 Alternatively, language server checks lint in real time.</p>
 <p>The available configurations are <a href="./01_project_configuration/03_lint.html">here</a>.</p>
+<h2 id="json-report"><a class="header" href="#json-report">JSON report</a></h2>
+<p><code>veryl check --format json</code> writes the diagnostics to stdout as a machine-readable report, for CI, editors or AI agents.</p>
+<pre><code class="language-console">$ veryl check --format json
+</code></pre>
+<pre><code class="language-text">{
+  "format_version": 1,
+  "success": false,
+  "error_count": 0,
+  "warning_count": 1,
+  "diagnostics": [
+    {
+      "code": "unused_variable",
+      "severity": "warning",
+      "message": "\"a\" is unused",
+      "path": "src/top.veryl",
+      "line": 2,
+      "column": 9,
+      "help": "add prefix `_` to unused variable name",
+      "url": "https://doc.veryl-lang.org/book/07_appendix/02_semantic_error.html#unused_variable"
+    }
+  ]
+}
+</code></pre>
+<p><code>code</code> is the name listed in <a href="../07_appendix/02_semantic_error.html">Semantic Error</a>, and <code>path</code> is relative to the project root.
+A diagnostic may also have <code>related</code> diagnostics, such as the instantiation of the generic instance it was reported in.
+<code>--format-version</code> selects the version of the report format; currently only <code>1</code> is supported.</p>
 
                     </main>
 
@@ -329,7 +355,7 @@ Alternatively, language server checks lint in real time.</p>
         <script src="../searcher-09f2665d.js"></script>
 
         <script src="../clipboard-1626706a.min.js"></script>
-        <script src="../highlight-c1a32737.js"></script>
+        <script src="../highlight-b53b4fa1.js"></script>
         <script src="../book-45fd71ce.js"></script>
 
         <!-- Custom JS scripts -->

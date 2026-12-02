@@ -133,7 +133,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-91984456.js";
+            window.path_to_searchindex_js = "../searchindex-0e3a0446.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-dc67cae0.js"></script>
@@ -289,6 +289,7 @@
 </table>
 </div>
 <p><code>cc</code> バックエンドは <code>cc</code> (通常は <code>gcc</code> または <code>clang</code>) が <code>PATH</code> に存在することを要求します。<code>cc</code> が無い場合や、特定の構文がまだ <code>cc</code> エミッタで対応されていない場合は、その部分について Cranelift へ透過的にフォールバックします。<code>veryl test --backend-validate</code> を使うと <code>cc</code> バックエンドを Cranelift と並行実行し、差異があれば中断します。</p>
+<p><code>cc</code> バックエンドはコンパイル済みコードを Veryl のキャッシュディレクトリ（例：Linux では <code>~/.cache/veryl/aot_c</code>）にキャッシュするため、変更のない設計の次回実行ではコンパイルが省略されます。7 日間使われなかったキャッシュエントリは自動的に削除されます。保持期間は環境変数 <code>VERYL_AOT_C_RETAIN_DAYS</code> で変更でき、<code>0</code> ではすべてのエントリを保持します。</p>
 <p>SystemVerilogテストとcocotbテストでは、外部のRTLシミュレータが必要です。サポートされているシミュレータは以下の通りです。</p>
 <ul>
 <li><a href="https://www.veripool.org/verilator/">Verilator</a></li>
@@ -375,7 +376,7 @@
         <script src="../searcher-09f2665d.js"></script>
 
         <script src="../clipboard-1626706a.min.js"></script>
-        <script src="../highlight-c1a32737.js"></script>
+        <script src="../highlight-b53b4fa1.js"></script>
         <script src="../book-45fd71ce.js"></script>
 
         <!-- Custom JS scripts -->

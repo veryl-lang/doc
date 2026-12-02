@@ -134,7 +134,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-f31a796d.js";
+            window.path_to_searchindex_js = "searchindex-4aee3b4c.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-29f14ec0.js"></script>
@@ -1002,6 +1002,10 @@ source = "src"
 target = {type = "directory", path = "target"}
 </code></pre>
 <p>The description of all configuration is <a href="#project-configuration">here</a>.</p>
+<p>If you develop the project with an AI coding agent, <code>--agent</code> option also generates <code>AGENTS.md</code>, which describes the project layout and the development commands for the agent.
+<code>veryl init</code> also accepts <code>--agent</code>.</p>
+<pre><code>veryl new --agent hello
+</code></pre>
 <h2 id="write-code"><a class="header" href="#write-code">Write Code</a></h2>
 <p>You can add source codes at an arbitrary position in the project directory.
 This is because Veryl project can be independent or integrated to other SystemVerilog project.
@@ -1617,6 +1621,25 @@ Otherwise, it is assigned automatically.</p>
     }
 }
 </code></pre>
+<p>An <code>enum</code> is strongly typed like SystemVerilog.
+A value which is not of the same <code>enum</code> type, such as a <code>logic</code> value or a variant of another <code>enum</code>, can’t be assigned to an <code>enum</code> variable without an explicit <a href="#type-cast">type cast</a>.
+On the other hand, an <code>enum</code> value can be assigned to an integral variable as is.</p>
+<pre><code class="language-veryl playground">module A (
+    i_a: input  logic&lt;2&gt;,
+    o_a: output logic&lt;2&gt;,
+) {
+    enum EnumA: logic&lt;2&gt; {
+        member_a,
+        member_b,
+    }
+
+    var a: EnumA;
+
+    // assign a = i_a; // error: mismatch_type
+    assign a   = i_a as EnumA;
+    assign o_a = a;
+}
+</code></pre>
 <div class="warning">
 You can define `enum` data types within module and package declarations but not interface declarations.
 </div>
@@ -1695,7 +1718,7 @@ The length of array can be specified by the value in <code>[]</code>.</p>
     assign b[0] = 0;
     assign c[0] = 0;
     assign d[0] = 0;
-    assign e[0] = 0;
+    assign e[0] = EnumA::A;
 }
 </code></pre>
 <p>Multi-dimentional array can be defined by <code>[X, Y, Z,,,]</code>.</p>
@@ -1717,7 +1740,7 @@ The length of array can be specified by the value in <code>[]</code>.</p>
     assign b[0][0][0] = 0;
     assign c[0][0][0] = 0;
     assign d[0][0][0] = 0;
-    assign e[0][0][0] = 0;
+    assign e[0][0][0] = EnumA::A;
 }
 </code></pre>
 <div style="break-before: page; page-break-before: always;"></div>
@@ -1778,6 +1801,32 @@ There are 5 variants to specify reset polarity and synchronicity.</p>
     }
 }
 </code></pre>
+<h2 id="clock--reset-in-struct"><a class="header" href="#clock--reset-in-struct">Clock / Reset in Struct</a></h2>
+<p>A struct can have clock and reset members.
+All members of such a struct, including its nested structs, must be the same kind of clock or reset, while their widths may differ (see <a href="#mixed_clock_reset_struct_member"><code>mixed_clock_reset_struct_member</code></a>).
+A bit select or a part select of such a struct keeps the kind, so it can be connected to a clock/reset port directly.</p>
+<pre><code class="language-veryl playground">module ModuleA (
+    i_clk: input clock&lt;2&gt;,
+) {
+    struct Clocks {
+        a: clock   ,
+        b: clock&lt;2&gt;,
+    }
+
+    var clks: Clocks;
+
+    assign clks.a = i_clk[0];
+    assign clks.b = i_clk;
+
+    inst u: ModuleB (
+        i_clk: clks[1],
+    );
+}
+
+module ModuleB (
+    i_clk: input clock,
+) {}
+</code></pre>
 <h2 id="default-clock--reset"><a class="header" href="#default-clock--reset">Default Clock / Reset</a></h2>
 <p>In some cases, there are some clocks, but only single clock is used in all <code>always_ff</code>.
 For such case, <code>default</code> type modifier can be used to specify the default clock and reset explicitly.</p>
@@ -1794,6 +1843,8 @@ For such case, <code>default</code> type modifier can be used to specify the def
     }
 }
 </code></pre>
+<p>The default clock and reset may belong to different clock domains.
+They are checked where an <code>always_ff</code> uses them, and <code>unsafe (cdc)</code> can suppress the check.</p>
 <h2 id="reset-value-literal"><a class="header" href="#reset-value-literal">Reset Value Literal</a></h2>
 <p><code>reset_active</code> and <code>reset_inactive</code> are literals to represent the active and inactive values of a reset.
 They can be used to describe reset values without depending on reset polarity.
@@ -1888,6 +1939,41 @@ module ModuleA {
     let _b: logic = $clog2(1);
 }
 </code></pre>
+<h2 id="system-function"><a class="header" href="#system-function">System Function</a></h2>
+<p>The following system tasks and functions of SystemVerilog (IEEE Std 1800-2023 Clause 20 and 21) can be used, and they are emitted to SystemVerilog as is.
+Note that the native simulator supports only a part of them.
+In addition, <code>$assert</code> and <code>$assert_continue</code> are available for <a href="#native-test">native test</a>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Category</th><th>Functions</th></tr>
+</thead>
+<tbody>
+<tr><td>Simulation control system tasks</td><td><code>$stop</code>, <code>$finish</code>, <code>$exit</code></td></tr>
+<tr><td>Simulation time system functions</td><td><code>$time</code>, <code>$stime</code>, <code>$realtime</code></td></tr>
+<tr><td>Timescale system tasks and system functions</td><td><code>$timeunit</code>, <code>$timeprecision</code>, <code>$printtimescale</code>, <code>$timeformat</code></td></tr>
+<tr><td>Conversion functions</td><td><code>$rtoi</code>, <code>$itor</code>, <code>$realtobits</code>, <code>$bitstoreal</code>, <code>$shortrealtobits</code>, <code>$bitstoshortreal</code>, <code>$signed</code>, <code>$unsigned</code>, <code>$cast</code></td></tr>
+<tr><td>Data query functions</td><td><code>$typename</code>, <code>$bits</code>, <code>$isunbounded</code></td></tr>
+<tr><td>Array query functions</td><td><code>$dimensions</code>, <code>$unpacked_dimensions</code>, <code>$left</code>, <code>$right</code>, <code>$low</code>, <code>$high</code>, <code>$increment</code>, <code>$size</code></td></tr>
+<tr><td>Math functions</td><td><code>$clog2</code>, <code>$ln</code>, <code>$log10</code>, <code>$exp</code>, <code>$sqrt</code>, <code>$pow</code>, <code>$floor</code>, <code>$ceil</code>, <code>$sin</code>, <code>$cos</code>, <code>$tan</code>, <code>$asin</code>, <code>$acos</code>, <code>$atan</code>, <code>$atan2</code>, <code>$hypot</code>, <code>$sinh</code>, <code>$cosh</code>, <code>$tanh</code>, <code>$asinh</code>, <code>$acosh</code>, <code>$atanh</code></td></tr>
+<tr><td>Bit vector system functions</td><td><code>$countbits</code>, <code>$countones</code>, <code>$onehot</code>, <code>$onehot0</code>, <code>$isunknown</code></td></tr>
+<tr><td>Severity system tasks</td><td><code>$fatal</code>, <code>$error</code>, <code>$warning</code>, <code>$info</code></td></tr>
+<tr><td>Assertion control system tasks</td><td><code>$asserton</code>, <code>$assertoff</code>, <code>$assertkill</code>, <code>$assertpasson</code>, <code>$assertpassoff</code>, <code>$assertfailon</code>, <code>$assertfailoff</code>, <code>$assertnonvacuouson</code>, <code>$assertvacuousoff</code>, <code>$assertcontrol</code></td></tr>
+<tr><td>Sampled value system functions</td><td><code>$sampled</code>, <code>$rose</code>, <code>$fell</code>, <code>$stable</code>, <code>$changed</code>, <code>$past</code>, <code>$past_gclk</code>, <code>$rose_gclk</code>, <code>$fell_gclk</code>, <code>$stable_gclk</code>, <code>$changed_gclk</code>, <code>$future_gclk</code>, <code>$rising_gclk</code>, <code>$falling_gclk</code>, <code>$steady_gclk</code>, <code>$changing_gclk</code></td></tr>
+<tr><td>Built-in coverage access system functions</td><td><code>$coverage_control</code>, <code>$coverage_get_max</code>, <code>$coverage_get</code>, <code>$coverage_merge</code>, <code>$coverage_save</code></td></tr>
+<tr><td>Predefined coverage system tasks and system functions</td><td><code>$set_coverage_db_name</code>, <code>$load_coverage_db</code>, <code>$get_coverage</code></td></tr>
+<tr><td>Probabilistic distribution functions</td><td><code>$random</code>, <code>$urandom</code>, <code>$urandom_range</code>, <code>$dist_uniform</code>, <code>$dist_normal</code>, <code>$dist_exponential</code>, <code>$dist_poisson</code>, <code>$dist_chi_square</code>, <code>$dist_t</code>, <code>$dist_erlang</code></td></tr>
+<tr><td>Stochastic analysis tasks and functions</td><td><code>$q_initialize</code>, <code>$q_add</code>, <code>$q_remove</code>, <code>$q_full</code>, <code>$q_exam</code></td></tr>
+<tr><td>Programmable logic array modeling system tasks</td><td><code>$async$and$array</code>, <code>$sync$and$array</code>, <code>$async$and$plane</code>, <code>$sync$and$plane</code>, <code>$async$nand$array</code>, <code>$sync$nand$array</code>, <code>$async$nand$plane</code>, <code>$sync$nand$plane</code>, <code>$async$or$array</code>, <code>$sync$or$array</code>, <code>$async$or$plane</code>, <code>$sync$or$plane</code>, <code>$async$nor$array</code>, <code>$sync$nor$array</code>, <code>$async$nor$plane</code>, <code>$sync$nor$plane</code></td></tr>
+<tr><td>Miscellaneous tasks and functions</td><td><code>$system</code></td></tr>
+<tr><td>Input/output system tasks and system functions</td><td><code>$display</code>, <code>$displayb</code>, <code>$displayo</code>, <code>$displayh</code>, <code>$write</code>, <code>$writeb</code>, <code>$writeo</code>, <code>$writeh</code>, <code>$strobe</code>, <code>$strobeb</code>, <code>$strobeo</code>, <code>$strobeh</code>, <code>$monitor</code>, <code>$monitorb</code>, <code>$monitoro</code>, <code>$monitorh</code>, <code>$monitoron</code>, <code>$monitoroff</code>, <code>$fopen</code>, <code>$fclose</code>, <code>$fdisplay</code>, <code>$fdisplayb</code>, <code>$fdisplayo</code>, <code>$fdisplayh</code>, <code>$fwrite</code>, <code>$fwriteb</code>, <code>$fwriteo</code>, <code>$fwriteh</code>, <code>$fstrobe</code>, <code>$fstrobeb</code>, <code>$fstrobeo</code>, <code>$fstrobeh</code>, <code>$fmonitor</code>, <code>$fmonitorb</code>, <code>$fmonitoro</code>, <code>$fmonitorh</code>, <code>$swrite</code>, <code>$swriteb</code>, <code>$swriteo</code>, <code>$swriteh</code>, <code>$sformat</code>, <code>$sformatf</code>, <code>$fgetc</code>, <code>$ungetc</code>, <code>$fgets</code>, <code>$fscanf</code>, <code>$sscanf</code>, <code>$fread</code>, <code>$ftell</code>, <code>$fseek</code>, <code>$rewind</code>, <code>$fflush</code>, <code>$ferror</code>, <code>$feof</code></td></tr>
+<tr><td>Loading memory array data from a file</td><td><code>$readmemb</code>, <code>$readmemh</code></td></tr>
+<tr><td>Writing memory array data to a file</td><td><code>$writememb</code>, <code>$writememh</code></td></tr>
+<tr><td>Command line input</td><td><code>$test$plusargs</code>, <code>$value$plusargs</code></td></tr>
+<tr><td>Value change dump (VCD) files</td><td><code>$dumpfile</code>, <code>$dumpvars</code>, <code>$dumpoff</code>, <code>$dumpon</code>, <code>$dumpall</code>, <code>$dumplimit</code>, <code>$dumpflush</code>, <code>$dumpports</code>, <code>$dumpportsoff</code>, <code>$dumpportson</code>, <code>$dumpportsall</code>, <code>$dumpportslimit</code>, <code>$dumpportsflush</code></td></tr>
+</tbody>
+</table>
+</div>
 <h2 id="named-argument"><a class="header" href="#named-argument">Named Argument</a></h2>
 <p>If a function has many arguments, function call with named arguments is useful.
 Named arguments can’t be used with positional arguments at the same time.</p>
@@ -2237,6 +2323,23 @@ but if the expected condition is not complied, the result of synthesis will be b
 So these attributes are ignored by default, and if there is the following configuration, Veryl compiler emits them.</p>
 <pre><code class="language-toml">[build]
 emit_cond_type = true
+</code></pre>
+<h2 id="wildcard-and-range"><a class="header" href="#wildcard-and-range">Wildcard and Range</a></h2>
+<p>As with <a href="#case--switch">Case / Switch expression</a>, x/z bits in a value act as wildcards, and a range like <code>..=</code> can be used as a value.
+A <code>case</code> statement with them is emitted as <code>case (...) inside</code> in SystemVerilog.</p>
+<pre><code class="language-veryl playground">module ModuleA {
+    let a: logic&lt;8&gt; = 8'h00;
+    var b: logic&lt;8&gt;;
+
+    always_comb {
+        case a {
+            8'b0000_00xx   : b = 8'd1; // matches 0 to 3
+            8'b0001_xxxx   : b = 8'd2;
+            8'd100..=8'd200: b = 8'd3;
+            default        : b = 8'd0;
+        }
+    }
+}
 </code></pre>
 <h2 id="concatenation-in-left-hand-side"><a class="header" href="#concatenation-in-left-hand-side">Concatenation in left-hand side</a></h2>
 <p>If you want to use bit concatenation in left-hand of case/switch,
@@ -2837,6 +2940,45 @@ module ModuleA (
 }
 </code></pre>
 <p>The inlined expression is cast to the return type defined in a package which is generated for the interface, to keep the semantics of the function return.</p>
+<h2 id="export-attribute"><a class="header" href="#export-attribute"><code>export</code> Attribute</a></h2>
+<p><code>export</code> attribute marks a package or an interface to be used from a user-defined component.
+Veryl describes the marked packages and interfaces, and a component imports them as Rust types (see <a href="#types-imported-from-veryl">Types imported from Veryl</a>).</p>
+<pre><code class="language-veryl">#[export]
+package BusPkg {
+    enum Mode: logic&lt;2&gt; {
+        Idle = 1,
+        Busy = 2,
+    }
+    struct BusConfig {
+        mode: Mode    ,
+        regs: logic&lt;8&gt;,
+    }
+    const DEFAULT_MODE: Mode = Mode::Busy;
+}
+
+#[export]
+interface BusIf {
+    var valid: logic            ;
+    var cfg  : BusPkg::BusConfig;
+    var ready: logic            ;
+
+    modport master {
+        valid: output,
+        cfg  : output,
+        ready: input ,
+    }
+}
+</code></pre>
+<p>A package or an interface with <code>export</code> attribute must satisfy the following conditions:</p>
+<ul>
+<li>Its project declares an <code>[[exports]]</code> entry in <code>Veryl.toml</code>, where the description is written.</li>
+<li>It has no parameters or generic parameters, so that its types are fixed by itself.</li>
+<li>It refers to no package but packages with <code>export</code> attribute.</li>
+<li>Its types are bit vectors, enums, packed structs and packed arrays of them; unions and unpacked arrays are not supported. A constant may also be of the <code>string</code> type.</li>
+<li>An enum, and each value of a constant, is 128 bits wide at most, and an enum value has no X or Z.</li>
+<li>A member of a modport is an <code>input</code> or an <code>output</code>.</li>
+</ul>
+<p>Functions in the package or the interface are not described.</p>
 <h2 id="align-attribute"><a class="header" href="#align-attribute"><code>align</code> Attribute</a></h2>
 <p><code>align</code> attribute is used to control vertical alignment by formatter.
 If <code>number</code> is specified as an argument of <code>align</code> attribute, all numbers are aligned.
@@ -2877,6 +3019,21 @@ The following arguments are supported:</p>
 <ul>
 <li><code>skip</code>: <code>veryl fmt</code> does not format modules, interfaces and packages on which <code>fmt</code> attribute with <code>skip</code> argument is specified.</li>
 </ul>
+<h2 id="enum_member_prefix-attribute"><a class="header" href="#enum_member_prefix-attribute"><code>enum_member_prefix</code> Attribute</a></h2>
+<p>An enum member is emitted in SystemVerilog with the enum name as its prefix (e.g. <code>State::Idle</code> is emitted as <code>State_Idle</code>).
+<code>enum_member_prefix</code> attribute changes the prefix.</p>
+<pre><code class="language-veryl playground">module ModuleA {
+    #[enum_member_prefix(ST)]
+    enum State: logic&lt;2&gt; {
+        Idle, // emitted as `ST_Idle`
+        Run,
+        Done,
+    }
+
+    var s: State;
+    assign s = State::Idle;
+}
+</code></pre>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="generate"><a class="header" href="#generate">Generate</a></h1>
 <p>Declaration can be generated by <code>for</code> and <code>if</code>.
@@ -3608,6 +3765,7 @@ A module with <code>#[test(test_name)]</code> attribute (without <code>embed</co
 <li><code>$tb::file</code> — file handle for writing output files</li>
 <li><code>$tb::random</code> — random-number generator (with the value type as a generic argument)</li>
 <li><code>$tb::queue</code> — queue (with the element type and the capacity as generic arguments)</li>
+<li><code>$tb::runtime_args</code> — runtime arguments given to <code>veryl test</code></li>
 </ul>
 <p>In addition to the built-in components, verification components written in Rust can be used through the <code>$comp</code> namespace.
 See <a href="#using-a-component">Using a Component</a>.</p>
@@ -3654,10 +3812,12 @@ module test_counter {
 }
 </code></pre>
 <h3 id="testbench-methods"><a class="header" href="#testbench-methods">Testbench methods</a></h3>
-<p><code>clock_gen</code> provides the <code>next</code> method to advance clock cycles:</p>
+<p><code>clock_gen</code> provides the <code>next</code> and <code>start</code> methods to advance clock cycles:</p>
 <ul>
 <li><code>clk.next()</code> — advance clock by 1 cycle</li>
 <li><code>clk.next(N)</code> — advance clock by <code>N</code> cycles</li>
+<li><code>clk.start()</code> — keep the clock running until the test ends (see <a href="#running-the-clock-until-the-test-ends">Running the clock until the test ends</a>)</li>
+<li><code>clk.start(N)</code> — the same as <code>clk.start()</code>, but fail the test if it runs more than <code>N</code> cycles</li>
 </ul>
 <p><code>reset_gen</code> provides the <code>assert</code> method to assert reset:</p>
 <ul>
@@ -3702,6 +3862,31 @@ module test_multi_initial {
         clk.next(8);
         $assert(done == 1);
         $finish();
+    }
+}
+</code></pre>
+<h3 id="running-the-clock-until-the-test-ends"><a class="header" href="#running-the-clock-until-the-test-ends">Running the clock until the test ends</a></h3>
+<p><code>clk.start()</code> is for a test whose end is decided by something other than a fixed number of cycles, such as a <a href="#using-a-component">component</a> that checks the results.
+It returns at once, and the clock keeps running even after all <code>initial</code> blocks have ended, until <code>$finish()</code>, a component’s <code>finish</code> request or a failure.
+<code>clk.next(N)</code> after <code>clk.start()</code> waits for <code>N</code> edges of the running clock.
+<code>clk.start(N)</code> also fails the test if it doesn’t end within <code>N</code> cycles, as a safety net against a test that never ends.</p>
+<pre><code class="language-veryl">#[test(test_component_driven)]
+module test_component_driven {
+    inst clk: $tb::clock_gen;
+    inst rst: $tb::reset_gen ( clk );
+
+    var req: logic;
+    var ack: logic;
+
+    inst dut: Peripheral ( clk, rst, req, ack );
+
+    // Requests `finish` once all the checks have passed
+    inst chk: $comp::my_checker ( clk, req, ack );
+
+    initial {
+        clk.start(100000); // fail if `chk` has not requested `finish` within 100000 cycles
+        rst.assert();
+        req = 1;
     }
 }
 </code></pre>
@@ -3929,6 +4114,43 @@ module test_scoreboard {
 <p>Reading an empty queue with <code>pop_*</code> / <code>front</code> / <code>back</code> returns X for a 4-state element type and 0 for a 2-state element type, and <code>drop_*</code> on an empty queue does nothing.
 Pushing to a full queue drops the pushed value.
 Neither case is reported as an error.</p>
+<h3 id="runtime-arguments"><a class="header" href="#runtime-arguments">Runtime arguments</a></h3>
+<p>Runtime arguments give a test values chosen when it is run, such as a scenario name or a number of rounds.
+They are given to <code>veryl test</code> with the <code>--runtime-arg</code> option:</p>
+<pre><code>veryl test --runtime-arg VERBOSE --runtime-arg ROUNDS=4 --runtime-arg TESTNAME=random_test
+</code></pre>
+<ul>
+<li><code>NAME</code> gives a flag, and <code>NAME=VALUE</code> gives a value.</li>
+<li>When a name is given more than once, the last one wins.</li>
+<li>Every test the command runs receives the same arguments.</li>
+</ul>
+<p><code>$tb::runtime_args</code> reads them in a native test.
+It is declared with <code>var</code>, and its methods can be called only inside <code>initial</code> and <code>final</code> blocks:</p>
+<ul>
+<li><code>args.exists(name)</code> — return 1 if <code>name</code> was given, as a flag or a value, and 0 otherwise</li>
+<li><code>args.get_int(name, default)</code> — return the value of <code>name</code> as an integer, or <code>default</code> if <code>name</code> was not given</li>
+<li><code>args.get_string(name, default)</code> — return the value of <code>name</code> as a string, or <code>default</code> if <code>name</code> was not given</li>
+</ul>
+<pre><code class="language-veryl playground">#[test(test_runtime_args)]
+module test_runtime_args {
+    var args     : $tb::runtime_args;
+    var rounds   : u32              ;
+    var test_name: string           ;
+
+    initial {
+        rounds    = args.get_int("ROUNDS", 2);
+        test_name = args.get_string("TESTNAME", "basic_test");
+        if args.exists("VERBOSE") == 1 {
+            $display("%s: %0d rounds", test_name, rounds);
+        }
+        $finish();
+    }
+}
+</code></pre>
+<p>An integer value is written in decimal, or with a <code>0x</code> / <code>0b</code> prefix (<code>4</code>, <code>-3</code>, <code>0xdead_beef</code>); a value that is not an integer or does not fit fails the test.
+A <code>string</code> variable assigned only in <code>initial</code> / <code>final</code> blocks, such as <code>test_name</code> above, can hold the text; it can be compared with <code>==</code> / <code>!=</code>, printed with <code>%s</code>, and passed to a component method or to <code>$tb::file</code>.</p>
+<p>Components can read the same arguments (see <a href="#writing-a-component">Writing a Component</a>).
+When <code>veryl test</code> runs a SystemVerilog simulator, the arguments are passed as plusargs (<code>+NAME</code> / <code>+NAME=VALUE</code>).</p>
 <h2 id="systemverilog-test"><a class="header" href="#systemverilog-test">SystemVerilog test</a></h2>
 <p>SystemVerilog test can be described with <code>inline</code> specifier.
 The top level module of the block must have the same name as the test name.</p>
@@ -4059,6 +4281,11 @@ module test_method_call {
 <p>An expression-position call runs just before its enclosing statement, as its own zero-time step.
 Method arguments are positional; named arguments are not supported.</p>
 <p>Methods are not limited to the <code>var</code> form: an <code>inst</code> component takes zero-time calls too (e.g. <code>iss.load("test.elf");</code>).</p>
+<p>Method calls are allowed only in <code>initial</code> and <code>final</code> blocks.</p>
+<p>Some methods take a reference to a clock, a reset, a variable or a modport instead of a value, telling the component which signals to work on (e.g. <code>rsp.attach(bus.responder);</code>).
+Pass the variable or the modport itself, without an expression or a select; the component then uses it like a connected port.
+A component taking all its clocks this way is instantiated without a clock connection (<code>inst cnt: $comp::edge_counter;</code>).
+See <a href="#reference-arguments">Reference arguments</a> for the details.</p>
 <h2 id="random-seed"><a class="header" href="#random-seed">Random seed</a></h2>
 <p>A component that uses randomization derives it from a deterministic per-instance seed, so a run can be reproduced from its base seed.
 By default <code>veryl test</code> draws a fresh random base seed each run and prints it (<code>Test seed: ...</code>); to reproduce a run, pass that value with <code>--seed</code>, or pin it with the <code>seed</code> field in the <code>[test]</code> section.</p>
@@ -4124,13 +4351,13 @@ impl ReqAckChecker {
 veryl_component_export!("my_checker" =&gt; ReqAckChecker);</code></pre>
 <p><code>#[derive(Component)]</code> classifies the struct fields:</p>
 <ul>
-<li>Fields typed <code>InputPort</code> / <code>OutputPort</code> become data ports. Their width is taken from the connected signal — a component that constrains its widths checks them itself in <code>on_build</code> from <code>port.width()</code>. The port name defaults to the field name; <code>#[port(name = "...")]</code> overrides it.</li>
-<li>Fields typed <code>ClockPort</code> / <code>ResetPort</code> become clock and reset ports (always 1 bit). They must be connected with a <code>clock</code>/<code>reset</code> typed expression, and only they fire the <code>on_clock</code>/<code>on_reset</code> hooks.</li>
+<li>Fields typed <code>InputPort</code> / <code>OutputPort</code> become data ports. Their width is taken from the connected variable — a component that constrains its widths checks them itself in <code>on_build</code> from <code>port.width()</code>. The port name defaults to the field name; <code>#[port(name = "...")]</code> overrides it.</li>
+<li>Fields typed <code>ClockPort</code> / <code>ResetPort</code> become clock and reset ports (always 1 bit). They must be connected with a <code>clock</code>/<code>reset</code> typed expression, and only they fire the <code>on_clock</code>/<code>on_reset</code> hooks — besides clocks and resets passed to a method as <a href="#reference-arguments">references</a>, which fire them too.</li>
 <li>Fields with <code>#[param]</code> become elaboration-time parameters. Supported types are integers, <code>bool</code>, <code>String</code> and <code>Value</code>; an <code>Option</code> of those marks the parameter as omittable. <code>#[param(name = "LIMIT")]</code> overrides the Veryl-side name.</li>
 <li>All other fields are plain state, initialized with <code>Default</code>.</li>
 </ul>
 <p>Every declared port must be connected at the instantiation site; a missing connection is an analysis-time error.</p>
-<p>A component with a <code>ClockPort</code> field is a <code>clocked</code> component, instantiated with <code>inst</code>; <code>method_only</code> components are declared with <code>var</code>. The optional <code>#[component(kind = ...)]</code> attribute states the shape explicitly and must agree with the fields: a <code>clocked</code> declaration without a <code>ClockPort</code> field, or a clock/reset port on a <code>method_only</code> component, is a compile error.
+<p>A component with a <code>ClockPort</code> field is a <code>clocked</code> component, instantiated with <code>inst</code>; <code>method_only</code> components are declared with <code>var</code>. The optional <code>#[component(kind = ...)]</code> attribute states the shape explicitly and must agree with the fields: a clock/reset port on a <code>method_only</code> component is a compile error. A <code>clocked</code> component may instead take all its clocks through <a href="#reference-arguments">reference arguments</a>.
 Doc comments on the struct, ports, parameters and methods surface in <code>veryl doc</code> and in editor hovers.</p>
 <p><code>#[component_impl]</code> turns the reserved function names <code>on_build</code>, <code>on_init</code>, <code>on_reset</code>, <code>on_clock</code> and <code>on_finish</code> into simulation hooks, and every other function into a testbench method.</p>
 <p><code>veryl_component_export!</code> exports the type under its component name.
@@ -4161,6 +4388,143 @@ pub struct AxiChecker {
 <p>The struct names the interface (<code>path</code>) and one of its modports (<code>modport</code>); each field binds to the interface member of the same name, read hierarchically in the component (<code>self.axi.awvalid</code>). A member whose name is a Rust keyword is written as a raw identifier (<code>r#in: InputPort</code>).</p>
 <p>Each <code>#[interface]</code> field is one interface port of the component, named after the field — the name a testbench connects (<code>axi: bus.monitor</code>). A component may declare several — a bridge with an upstream <code>slave</code> and a downstream <code>master</code>, or a dual-bus monitor embedding the same struct twice (<code>axi0</code>, <code>axi1</code>) — and they coexist with clock, reset and ordinary ports.</p>
 <p>Every member the struct declares must exist in the connected interface — a missing member is an analysis-time error — while declaring only the members the component observes is fine.</p>
+<h2 id="types-imported-from-veryl"><a class="header" href="#types-imported-from-veryl">Types imported from Veryl</a></h2>
+<p>A component often takes structured values, such as a configuration, and drives or observes a whole bus.
+Instead of defining those types twice, define them once in Veryl, in a package or an interface with <a href="#export-attribute"><code>#[export]</code></a>, and import them into the component with <code>import!</code>:</p>
+<pre><code class="language-veryl">#[export]
+package bus_pkg {
+    enum Mode: logic&lt;2&gt; {
+        Idle = 1,
+        Busy = 2,
+    }
+    struct BusConfig {
+        mode : Mode           ,
+        regs : logic&lt;8&gt;       ,
+        delta: signed logic&lt;4&gt;,
+    }
+    const DEFAULT_MODE: Mode = Mode::Busy;
+}
+
+#[export]
+interface bus_if {
+    var valid: logic   ;
+    var data : logic&lt;8&gt;;
+    var ready: logic   ;
+
+    modport master {
+        valid: output,
+        data : output,
+        ready: input ,
+    }
+}
+</code></pre>
+<pre><code class="language-rust noplayground">use veryl_component::*;
+
+// Each is imported as a public module named after it, where the line is written.
+import!(bus_pkg);
+import!(bus_if);</code></pre>
+<p>A package or an interface referring to a type of another package names that package through the module where it is imported, given with <code>use(...)</code>:</p>
+<pre><code class="language-rust noplayground">import!(regblock_pkg, use(bus_pkg = vip_bus::bus_pkg));</code></pre>
+<p>Import each package once, in the crate owning it, and use it from there: importing it twice makes two distinct Rust types.</p>
+<p><code>import!</code> reads <code>veryl.types.json</code>, which Veryl writes next to the <code>Cargo.toml</code> of each cargo package declared in <code>[[exports]]</code> of <code>Veryl.toml</code>.
+Declare every package using <code>import!</code> there, including a library the components use:</p>
+<pre><code class="language-toml">[[exports]]
+path = "my_checker"
+</code></pre>
+<ul>
+<li><code>path</code> — path to the cargo package, relative to the directory containing <code>Veryl.toml</code>; a path which is not a directory is an error</li>
+</ul>
+<p>Commit <code>veryl.types.json</code> alongside the sources, as the <a href="#committing-the-interface-manifest">interface manifest</a> is.</p>
+<h3 id="type-mapping"><a class="header" href="#type-mapping">Type mapping</a></h3>
+<p>The types of packages and interfaces, as the fields of structs and the members of modports, map to Rust types as follows:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Veryl</th><th>Rust</th></tr>
+</thead>
+<tbody>
+<tr><td><code>logic&lt;1&gt;</code> / <code>bit</code></td><td><code>bool</code></td></tr>
+<tr><td><code>logic&lt;N&gt;</code> (N ≤ 128)</td><td>the smallest of <code>u8</code>, <code>u16</code>, <code>u32</code>, <code>u64</code> and <code>u128</code> holding it</td></tr>
+<tr><td><code>logic&lt;N&gt;</code> (N &gt; 128)</td><td><code>BigUint</code></td></tr>
+<tr><td><code>signed logic&lt;N&gt;</code></td><td>the smallest of <code>i8</code> .. <code>i128</code> holding it, or <code>BigInt</code></td></tr>
+<tr><td>packed array (<code>logic&lt;4, 8&gt;</code>, <code>Mode&lt;3&gt;</code>)</td><td><code>[T; N]</code>, indexed as in Veryl: <code>x[0]</code> is the least significant element</td></tr>
+<tr><td>enum or struct of an exported package</td><td>the type imported from its package</td></tr>
+</tbody>
+</table>
+</div>
+<p>Names follow Rust’s conventions: modules and fields in <code>snake_case</code>, types and enum variants in <code>UpperCamelCase</code>, constants in <code>SCREAMING_SNAKE_CASE</code>.
+A name that is a Rust keyword is written as a raw identifier.</p>
+<p>Values are converted through the <code>Packed</code> trait, which <code>Packed::from_value</code> and <code>Packed::to_value</code> also expose; X and Z bits read as 0.</p>
+<h3 id="packages"><a class="header" href="#packages">Packages</a></h3>
+<p>A package is imported as follows:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Veryl</th><th>Rust</th></tr>
+</thead>
+<tbody>
+<tr><td>enum</td><td>an enum with <code>#[repr(uN)]</code>, whose variants carry the Veryl values</td></tr>
+<tr><td>struct</td><td>a struct with public fields, the first field the most significant</td></tr>
+<tr><td><code>type</code> / <code>const X: type</code></td><td>a type alias</td></tr>
+<tr><td><code>const</code></td><td>a constant with the evaluated value (<code>&amp;'static str</code> for a <code>string</code> constant)</td></tr>
+</tbody>
+</table>
+</div>
+<p>A testbench method can take the enums and structs directly; the value a test module passes is unpacked into it:</p>
+<pre><code class="language-rust noplayground">#[component_impl]
+impl BusVip {
+    fn set_config(&amp;mut self, _ctx: &amp;mut SimCtx, cfg: bus_pkg::BusConfig) -&gt; Result&lt;()&gt; {
+        self.config = cfg;
+        Ok(())
+    }
+}</code></pre>
+<pre><code class="language-veryl">#[test(test_bus_config)]
+module test_bus_config {
+    var vip: $comp::bus_vip    ;
+    var cfg: bus_pkg::BusConfig;
+
+    assign cfg.mode  = bus_pkg::Mode::Busy;
+    assign cfg.regs  = 8;
+    assign cfg.delta = 4'he;
+
+    initial {
+        vip.set_config(cfg);
+    }
+}
+</code></pre>
+<h3 id="interfaces"><a class="header" href="#interfaces">Interfaces</a></h3>
+<p>An interface is imported as a module holding a struct per modport (<code>master</code> is <code>Master</code>), whose fields are the values of the modport’s members except clocks and resets.
+The struct implements <code>Modport</code>:</p>
+<ul>
+<li><code>Modport::bind(&amp;modport_ref)</code> binds the members to a modport passed by <a href="#reference-arguments">reference</a> (<code>drv.set_bus(bus.master)</code>)</li>
+<li><code>load(ctx)</code> reads every input into its field</li>
+<li><code>store(ctx)</code> drives every output whose field changed since it was last driven</li>
+</ul>
+<pre><code class="language-rust noplayground">#[component_impl]
+impl BusDriver {
+    fn set_bus(&amp;mut self, _ctx: &amp;mut SimCtx, bus: ModportRef) -&gt; Result&lt;()&gt; {
+        self.bus = Some(bus_if::Master::bind(&amp;bus)?);
+        Ok(())
+    }
+
+    fn on_clock(&amp;mut self, ctx: &amp;mut SimCtx) -&gt; Result&lt;()&gt; {
+        if let Some(bus) = self.bus.as_mut() {
+            bus.load(ctx)?;
+            bus.valid = !bus.ready;
+            bus.data = 0x5a;
+            bus.store(ctx);
+        }
+        Ok(())
+    }
+}</code></pre>
+<p>The same struct can be written by hand with <code>#[modport]</code>, marking each field <code>#[input]</code> or <code>#[output]</code>:</p>
+<pre><code class="language-rust noplayground">#[modport]
+struct BusMonitor {
+    #[input]
+    valid: bool,
+    #[input(name = "data")]
+    payload: u8,
+}</code></pre>
 <h2 id="naming"><a class="header" href="#naming">Naming</a></h2>
 <p>Several names appear around a component, but only one is part of the contract:</p>
 <div class="table-wrapper">
@@ -4194,8 +4558,8 @@ Test modules kept in regular sources are also skipped when the package is consum
 <ul>
 <li><code>on_build</code> — called once per instance after ports and parameters are resolved</li>
 <li><code>on_init</code> — called once at time 0 before <code>initial</code> blocks run; output writes become initial values</li>
-<li><code>on_reset</code> — called on reset assertion of a connected <code>ResetPort</code></li>
-<li><code>on_clock</code> — called on each edge of a connected <code>ClockPort</code></li>
+<li><code>on_reset</code> — called on reset of a connected <code>ResetPort</code>, or of a reset passed by <a href="#reference-arguments">reference</a></li>
+<li><code>on_clock</code> — called on each edge of a connected <code>ClockPort</code>, or of a clock passed by <a href="#reference-arguments">reference</a></li>
 <li><code>on_finish</code> — called when the test ends (normally or via <code>finish</code>/<code>fail</code>)</li>
 </ul>
 <p><code>SimCtx</code> provides the host services available inside hooks and methods:</p>
@@ -4204,7 +4568,7 @@ Test modules kept in regular sources are also skipped when the package is consum
 <li><code>ctx.fail(msg)</code> / <code>ctx.finish()</code> — mark the test as failed / request normal termination at the end of the current cycle</li>
 <li><code>ctx.log(msg)</code> — write a message to the test output</li>
 <li><code>ctx.cycle()</code> / <code>ctx.time()</code> / <code>ctx.clock()</code> — cycle count, simulation time and the fired clock port</li>
-<li><code>ctx.fired(port)</code> — whether the given <code>ClockPort</code> fired the current hook, for components connected to several clocks</li>
+<li><code>ctx.fired(port)</code> — whether the given <code>ClockPort</code> or <code>ResetPort</code> fired the current hook, for components connected to several clocks or resets</li>
 <li><code>ctx.open(path)</code> / <code>ctx.create(path)</code> / <code>ctx.append(path)</code> — file I/O; the returned handle implements <code>std::io::Read</code>/<code>Write</code>/<code>Seek</code>, so <code>BufReader</code>, <code>writeln!</code> and friends work on it</li>
 <li><code>ctx.trace(var, value)</code> — update a waveform trace variable</li>
 <li><code>ctx.is_4state()</code> — whether the simulation tracks four-state (X/Z) values</li>
@@ -4213,9 +4577,17 @@ Test modules kept in regular sources are also skipped when the package is consum
 Under a four-state run a port value carries an X/Z mask, inspected with <code>value.has_x()</code>, <code>value.has_z()</code> and <code>value.unknown_at(bit)</code>, and an output write drives the mask too.
 Gate X/Z checks on <code>ctx.is_4state()</code> — a two-state run has none to observe.
 Method arguments and return values are always two-state.</p>
-<p><code>BuildCtx</code> (available in <code>on_build</code>) additionally provides <code>ctx.param(name)</code>, <code>ctx.input(name)</code>, <code>ctx.output(name)</code>, <code>ctx.clock(name)</code>, <code>ctx.reset(name)</code>, <code>ctx.seed()</code> and <code>ctx.trace_var(name, width)</code>, which registers a component-internal signal for waveform dumping.</p>
+<p><code>BuildCtx</code> (available in <code>on_build</code>) additionally provides <code>ctx.param(name)</code>, <code>ctx.input(name)</code>, <code>ctx.output(name)</code>, <code>ctx.clock(name)</code>, <code>ctx.reset(name)</code>, <code>ctx.seed()</code> and <code>ctx.trace_var(name, width)</code>, which registers a component-internal variable for waveform dumping.</p>
 <p><code>ctx.seed()</code> returns a deterministic per-instance seed computed from the base test seed and the instance path; a component that randomizes should derive all of its randomness from it, so that pinning the base seed reproduces the run.
 The base seed is random per run by default (printed by <code>veryl test</code>, reproducible with <code>--seed</code>); pin it with the <code>seed</code> field in the <code>[test]</code> section.</p>
+<p>Both contexts read the <a href="#runtime-arguments">runtime arguments</a> given to <code>veryl test</code>:</p>
+<ul>
+<li><code>ctx.runtime_arg_exists(name)</code> — whether <code>name</code> was given</li>
+<li><code>ctx.runtime_arg_value::&lt;T&gt;(name)</code> — the value of <code>name</code> read as <code>T</code> (<code>String</code> or an integer type), or <code>None</code> if <code>name</code> was not given</li>
+<li><code>ctx.runtime_arg(name)</code> / <code>ctx.runtime_args()</code> — the raw value of <code>name</code> / all the arguments as given</li>
+</ul>
+<pre><code class="language-rust noplayground">let test: String = ctx.runtime_arg_value("TESTNAME")?.unwrap_or("basic_test".into());
+let rounds: u32 = ctx.runtime_arg_value("ROUNDS")?.unwrap_or(2);</code></pre>
 <p>The <code>ctx</code> file I/O is the portable path: components using <code>std::fs</code> directly work only as native libraries, not as prebuilt wasm binaries.</p>
 <h2 id="testbench-methods-1"><a class="header" href="#testbench-methods-1">Testbench methods</a></h2>
 <p>Any non-hook function in the <code>#[component_impl]</code> block becomes a zero-time method callable from the testbench.
@@ -4244,7 +4616,20 @@ impl Golden {
         Ok(())
     }
 }</code></pre>
-<p>Supported argument types are <code>&amp;str</code>, <code>String</code>, integers, <code>bool</code> and <code>Value</code>; supported return types are <code>()</code>, integers, <code>bool</code> and <code>Value</code>.</p>
+<p>Supported argument types are:</p>
+<ul>
+<li><code>&amp;str</code> and <code>String</code></li>
+<li>integers and <code>bool</code></li>
+<li><code>Value</code></li>
+<li>the <a href="#reference-arguments">reference</a> types <code>ClockPort</code>, <code>ResetPort</code>, <code>InputPort</code>, <code>OutputPort</code> and <code>ModportRef</code></li>
+<li>any other type implementing <code>Packed</code>, such as the types <a href="#types-imported-from-veryl">imported from Veryl</a></li>
+</ul>
+<p>Supported return types are:</p>
+<ul>
+<li><code>()</code></li>
+<li>integers and <code>bool</code></li>
+<li><code>Value</code></li>
+</ul>
 <p>A <code>Value</code> <strong>argument</strong> carries whatever width the call-site expression has, so it needs no declaration. A <code>Value</code> <strong>return</strong> value must declare its width with <code>#[ret_width(...)]</code> (integer return types imply their own width); the width expression may be an integer, a parameter name, an interface constant qualified by an interface port (<code>axi.DATA_WIDTH_BYTES</code>), or arithmetic over them:</p>
 <pre><code class="language-rust noplayground">#[derive(Component)]
 #[component(kind = method_only)]
@@ -4279,6 +4664,110 @@ fn pop_read(&amp;mut self, _ctx: &amp;mut SimCtx) -&gt; Result&lt;Value&gt; {
 <li><code>as_slice()</code> — all bits as 64-bit words, least significant word first; use it to read a value wider than 64 bits</li>
 <li><code>mask_xz()</code> — the X/Z mask in the same word layout as <code>as_slice()</code>; <code>has_x()</code>, <code>has_z()</code> and <code>has_unknown()</code> test it</li>
 </ul>
+<h2 id="reference-arguments"><a class="header" href="#reference-arguments">Reference arguments</a></h2>
+<p>A method can take a reference to a clock, a reset, a signal or a modport instead of a value, so that the testbench decides which signals the component works on — like a virtual interface handed to a UVM agent.
+The component keeps the reference and uses it in later hooks exactly as a connected port.</p>
+<pre><code class="language-rust noplayground">#[derive(Component)]
+#[component(kind = clocked)]
+pub struct Responder {
+    clk: ClockPort,
+    bus: Option&lt;ModportRef&gt;,
+    count: Option&lt;OutputPort&gt;,
+    requests: u64,
+}
+
+#[component_impl]
+impl Responder {
+    /// Answers requests on the given modport.
+    fn attach(&amp;mut self, _ctx: &amp;mut SimCtx, bus: ModportRef) -&gt; Result&lt;()&gt; {
+        self.bus = Some(bus);
+        Ok(())
+    }
+
+    /// Counts the requests in the given variable.
+    fn count_into(&amp;mut self, _ctx: &amp;mut SimCtx, count: OutputPort) -&gt; Result&lt;()&gt; {
+        self.count = Some(count);
+        Ok(())
+    }
+
+    fn on_clock(&amp;mut self, ctx: &amp;mut SimCtx) -&gt; Result&lt;()&gt; {
+        if let Some(bus) = &amp;self.bus {
+            let req = ctx.read_u64(bus.input("req")?);
+            ctx.write_u64(bus.output("ack")?, req);
+            self.requests += req;
+        }
+        if let Some(count) = self.count {
+            ctx.write_u64(count, self.requests);
+        }
+        Ok(())
+    }
+}</code></pre>
+<pre><code class="language-veryl">#[test(test_responder)]
+module test_responder {
+    inst clk: $tb::clock_gen;
+    inst bus: ReqAckIf;
+    var  cnt: logic&lt;8&gt;;
+
+    inst dut: Requester ( clk, bus: bus.requester );
+    inst rsp: $comp::responder ( clk );
+
+    initial {
+        rsp.attach(bus.responder);
+        rsp.count_into(cnt);
+        clk.next(16);
+        $finish();
+    }
+}
+</code></pre>
+<p>The argument type selects what may be passed:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Argument type</th><th>Passed from the testbench</th><th>The component</th></tr>
+</thead>
+<tbody>
+<tr><td><code>ClockPort</code></td><td>a clock of the test module (<code>clk</code>; <code>clock_posedge</code> and <code>clock_negedge</code> too)</td><td>runs <code>on_clock</code> on its active edges</td></tr>
+<tr><td><code>ResetPort</code></td><td>a reset of the test module (<code>rst</code>)</td><td>runs <code>on_reset</code> on its events</td></tr>
+<tr><td><code>InputPort</code></td><td>a variable (<code>x</code>, <code>dut.u_sub.x</code>)</td><td>reads it</td></tr>
+<tr><td><code>OutputPort</code></td><td>a variable of the test module (<code>y</code>)</td><td>drives it</td></tr>
+<tr><td><code>ModportRef</code></td><td>a modport of an interface instance in the test module (<code>bus.responder</code>), of any interface</td><td>reads its <code>input</code> members and drives its <code>output</code> members; its <code>input</code> clocks and resets fire <code>on_clock</code> and <code>on_reset</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>A reference names its variables directly: an expression or a select (<code>x + 1</code>, <code>x[0]</code>) is an analysis-time error, and so is a <code>ClockPort</code>, a <code>ResetPort</code> or an <code>OutputPort</code> reference into a child instance.</p>
+<p>As with port connections, a variable may be read through any number of references but driven through one only; a variable passed as an output and also driven by the design or by another component fails the test at load.</p>
+<p>A clock or a reset passed by reference fires <code>on_clock</code> or <code>on_reset</code> from the call on, like a connected port, and so do the <code>input</code> clocks and resets of a modport; <code>ctx.fired(port)</code> tells which one fired the hook.
+A component that takes all its clocks this way has no clock port, declares <code>kind = clocked</code>, and is instantiated without a clock connection:</p>
+<pre><code class="language-rust noplayground">#[derive(Component)]
+#[component(kind = clocked)]
+pub struct EdgeCounter {
+    watched: Vec&lt;(ClockPort, OutputPort, u64)&gt;,
+}
+
+#[component_impl]
+impl EdgeCounter {
+    /// Counts the edges of `clk` in `count`.
+    fn watch(&amp;mut self, _ctx: &amp;mut SimCtx, clk: ClockPort, count: OutputPort) -&gt; Result&lt;()&gt; {
+        self.watched.push((clk, count, 0));
+        Ok(())
+    }
+
+    fn on_clock(&amp;mut self, ctx: &amp;mut SimCtx) -&gt; Result&lt;()&gt; {
+        for (clk, count, n) in &amp;mut self.watched {
+            if ctx.fired(*clk) {
+                *n += 1;
+                ctx.write_u64(*count, *n);
+            }
+        }
+        Ok(())
+    }
+}</code></pre>
+<p>A member of a <code>ModportRef</code> is taken by <code>input(name)</code>, <code>output(name)</code>, <code>clock(name)</code> or <code>reset(name)</code>, according to the direction the modport gives it.
+<code>ctx.port_info(port)</code> returns the <code>width()</code>, the packed <code>dims()</code> (outermost first) and the hierarchical <code>path()</code> of the variable behind a port.</p>
+<p>A bit range of a port is read and written with <code>ctx.read_bits(port, range)</code> / <code>ctx.write_bits(port, range, value)</code>, where <code>range</code> is a <code>BitRange { lsb, width }</code>.
+<code>info.elem(&amp;[...])</code> returns the range of an element of a packed array, placed as in SystemVerilog (<code>[2]</code> of <code>logic&lt;4, 8&gt;</code> is bits <code>[23:16]</code>):</p>
+<pre><code class="language-rust noplayground">let info = ctx.port_info(port)?;
+let elem = ctx.read_bits(port, info.elem(&amp;[2])?)?;</code></pre>
 <h2 id="unit-testing-with-mocksim"><a class="header" href="#unit-testing-with-mocksim">Unit testing with MockSim</a></h2>
 <p>The <code>veryl_component::testing</code> module provides <code>MockSim</code>, an in-process stand-in for the simulator host.
 It drives a component through the same <code>SimCtx</code>/<code>BuildCtx</code> API, so components can be unit-tested with plain <code>cargo test</code> without the Veryl simulator:</p>
@@ -4302,7 +4791,16 @@ mod tests {
         assert!(sim.failed());
     }
 }</code></pre>
-<p><code>MockSim</code> declares parameters and ports with the builder methods, constructs the component with <code>build</code>, drives inputs with <code>set</code> and hooks with <code>clock</code>/<code>reset</code>/<code>init</code>/<code>finish</code>, calls methods with <code>call</code>, and exposes the results through <code>get</code>, <code>failed</code>, <code>failures</code>, <code>logs</code> and <code>finish_requested</code>.</p>
+<p><code>MockSim</code> provides:</p>
+<ul>
+<li>builder methods declaring parameters, ports and runtime arguments (<code>runtime_flag(name)</code> / <code>runtime_arg(name, value)</code>)</li>
+<li><code>build</code> constructing the component</li>
+<li><code>set</code> driving inputs</li>
+<li><code>clock</code>, <code>reset</code>, <code>init</code> and <code>finish</code> calling the hooks</li>
+<li><code>call</code> calling methods</li>
+<li><code>get</code>, <code>failed</code>, <code>failures</code>, <code>logs</code> and <code>finish_requested</code> exposing the results</li>
+</ul>
+<p><a href="#reference-arguments">Reference arguments</a> are created by <code>clock_ref</code>, <code>reset_ref</code>, <code>signal_ref</code> and <code>modport_ref</code>, and passed by <code>call_with_refs</code>; a referenced clock or reset is fired with <code>set_fired_clock</code> followed by <code>clock</code> or <code>reset</code>.</p>
 <h2 id="committing-the-interface-manifest"><a class="header" href="#committing-the-interface-manifest">Committing the interface manifest</a></h2>
 <p>Type-checking a testbench needs a component’s <em>interface</em> — its ports, parameters and methods — not its behavior.
 <code>veryl publish</code> records that interface in a <code>veryl.manifest.json</code> file next to the component’s <code>Cargo.toml</code>, and regenerates it when the component sources change; commit it alongside the sources.</p>
@@ -4349,7 +4847,9 @@ Anything beyond compute and the host services — direct <code>std::fs</code>, n
 <ul>
 <li>Method arguments and return values are two-state: X/Z is dropped (port values carry X/Z under a four-state run).</li>
 <li>Method return values are limited to 512 bits by the ABI.</li>
+<li>A type imported from Veryl is not a method return type yet; return it as a <code>Value</code> (<code>Ok(x.into())</code>) with <code>#[ret_width(...)]</code>.</li>
 <li>Instance arrays and unpacked-array connections to component ports are not supported.</li>
+<li>Reference arguments cannot name unpacked arrays, nor a clock, a reset, a driven variable or a modport inside a child instance.</li>
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="generics-1"><a class="header" href="#generics-1">Generics</a></h1>
@@ -4791,10 +5291,10 @@ The annotation shows which clock domain each signals belong.</p>
     assign o_dat = i_dat;
 }
 </code></pre>
-<p><code>'_</code> is a special clock domain which means implicit clock domain.
-This can be used to specify that some clocks belong the same implicit clock domain.</p>
+<p><code>'_</code> is a special clock domain which means the default clock domain.
+This can be used to specify that some clocks belong the same default clock domain.</p>
 <pre><code class="language-veryl playground">module ModuleA (
-    // all signals belong implicit clock domain
+    // all signals belong to the default clock domain
     i_clk   : input  '_ clock,
     i_clk_x2: input  '_ clock,
     i_dat   : input     logic,
@@ -4811,10 +5311,11 @@ This can be used to specify that some clocks belong the same implicit clock doma
 interface InterfaceA {}
 </code></pre>
 <h2 id="clock-domain-inference"><a class="header" href="#clock-domain-inference">Clock domain inference</a></h2>
-<p>Variables declared without clock domain annotation can have their domain inferred automatically.
-The domain is inferred from the right-hand side of <code>assign</code> statements or the clock of <code>always_ff</code> blocks.</p>
-<p>Note that clock domain annotation on port declarations cannot be omitted even if inference is possible,
-because port declarations are public interfaces and should be explicit.</p>
+<p>Variables, <code>let</code> declarations and instances declared without clock domain annotation have their domain inferred from the right-hand side of combinational assignments or the clock of <code>always_ff</code> blocks.
+If nothing infers it, the domain is the default clock domain.
+A combinational assignment in an <code>unsafe (cdc)</code> block doesn’t infer the domain, because the crossing is declared there.</p>
+<p>Ports without annotation and declarations annotated <code>'_</code> are never inferred; they belong to the default clock domain.
+Port declarations are public interfaces, so an output port driven from another clock domain must be annotated explicitly.</p>
 <pre><code class="language-veryl playground">module ModuleA (
     i_clk_a: input  'a clock,
     i_rst_a: input  'a reset,
@@ -5402,6 +5903,7 @@ The properties which are not specified here keep the default values defined in <
 <li><a href="#the-properties-section"><code>[properties]</code></a> — Project properties.</li>
 <li><a href="#the-dependencies-section"><code>[dependencies]</code></a> — Library dependencies.</li>
 <li><a href="#the-components-section"><code>[[components]]</code></a> — Verification component packages.</li>
+<li><a href="#the-exports-section"><code>[[exports]]</code></a> — Packages importing the types exported from Veryl.</li>
 </ul>
 <h2 id="the-project-section"><a class="header" href="#the-project-section">The <code>[project]</code> section</a></h2>
 <p>The first section of <code>Veryl.toml</code> is <code>[project]</code>.
@@ -5487,6 +5989,9 @@ Available configurations is <a href="#dependencies-1">here</a>.</p>
 <h2 id="the-components-section"><a class="header" href="#the-components-section">The <code>[[components]]</code> entries</a></h2>
 <p>A <code>[[components]]</code> entry registers a cargo package of verification components written in Rust.
 Available configurations is <a href="#writing-a-component">here</a>.</p>
+<h2 id="the-exports-section"><a class="header" href="#the-exports-section">The <code>[[exports]]</code> entries</a></h2>
+<p>An <code>[[exports]]</code> entry declares a cargo package which imports the packages and interfaces marked <a href="#export-attribute"><code>#[export]</code></a>.
+Available configurations is <a href="#types-imported-from-veryl">here</a>.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="build"><a class="header" href="#build">Build</a></h1>
 <p><code>[build]</code> section specifies the configuration for code generation.</p>
@@ -5938,6 +6443,15 @@ four_state = true
 <li><code>"wasm"</code> – a committed prebuilt binary</li>
 </ul>
 <p>When unset, <code>veryl test</code> builds from source if cargo is available and falls back to a committed prebuilt wasm otherwise.</p>
+<h3 id="the-shared_modules-field"><a class="header" href="#the-shared_modules-field">The <code>shared_modules</code> field</a></h3>
+<p>The <code>shared_modules</code> field specifies modules whose instances share one schedule and one compiled code in the native simulator.
+It is worth it for a large module instantiated many times, such as a core of a multi-core design: the module is compiled once instead of once per instance, which shortens both the time to build the simulation model and the simulation run time.
+For a small design, however, the overhead at the boundary between the instances and their parent may make the simulation slower.</p>
+<pre><code class="language-toml">[test]
+shared_modules = ["Core", "Tile"]
+</code></pre>
+<p>A module which can’t be shared falls back to the normal build with a warning.
+A warning is also reported if no test instantiates a listed module more than once.</p>
 <h2 id="the-testverilator-section"><a class="header" href="#the-testverilator-section">The <code>[test.verilator]</code> section</a></h2>
 <p>This section contains configurations of test by Verilator.</p>
 <div class="table-wrapper">
@@ -6486,6 +7000,32 @@ Alternatively, language server support formatting through <code>textDocument/for
 <p>Lint check is executed at <code>veryl check</code> or <code>veryl build</code>.
 Alternatively, language server checks lint in real time.</p>
 <p>The available configurations are <a href="#lint">here</a>.</p>
+<h2 id="json-report"><a class="header" href="#json-report">JSON report</a></h2>
+<p><code>veryl check --format json</code> writes the diagnostics to stdout as a machine-readable report, for CI, editors or AI agents.</p>
+<pre><code class="language-console">$ veryl check --format json
+</code></pre>
+<pre><code class="language-text">{
+  "format_version": 1,
+  "success": false,
+  "error_count": 0,
+  "warning_count": 1,
+  "diagnostics": [
+    {
+      "code": "unused_variable",
+      "severity": "warning",
+      "message": "\"a\" is unused",
+      "path": "src/top.veryl",
+      "line": 2,
+      "column": 9,
+      "help": "add prefix `_` to unused variable name",
+      "url": "https://doc.veryl-lang.org/book/07_appendix/02_semantic_error.html#unused_variable"
+    }
+  ]
+}
+</code></pre>
+<p><code>code</code> is the name listed in <a href="#semantic-error">Semantic Error</a>, and <code>path</code> is relative to the project root.
+A diagnostic may also have <code>related</code> diagnostics, such as the instantiation of the generic instance it was reported in.
+<code>--format-version</code> selects the version of the report format; currently only <code>1</code> is supported.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="simulator"><a class="header" href="#simulator">Simulator</a></h1>
 <p>Test is executed through <code>veryl test</code>.</p>
@@ -6507,6 +7047,9 @@ No external simulator installation is required.</p>
 <p>The <code>cc</code> backend requires <code>cc</code> (typically <code>gcc</code> or <code>clang</code>) to be available on <code>PATH</code>.
 If <code>cc</code> is missing, or a particular construct is not yet covered by the <code>cc</code> emitter, the simulator transparently falls back to Cranelift for that part.
 Use <code>veryl test --backend-validate</code> to dual-run the <code>cc</code> backend against Cranelift and abort on any divergence.</p>
+<p>The <code>cc</code> backend caches the compiled code in Veryl’s cache directory (e.g. <code>~/.cache/veryl/aot_c</code> on Linux), so the next run of an unchanged design skips the compilation.
+A cache entry which is not used for 7 days is removed automatically.
+The retention period can be changed by the <code>VERYL_AOT_C_RETAIN_DAYS</code> environment variable, and <code>0</code> keeps every entry.</p>
 <p>For SystemVerilog test and cocotb test, an external RTL simulator is required.
 Supported simulators are below:</p>
 <ul>
@@ -6518,7 +7061,7 @@ Supported simulators are below:</p>
 <p>Verilator is the default simulator.
 If no simulator is specified through <code>Veryl.toml</code> and command-line option, it will be used.</p>
 <p>The available configurations are <a href="#test">here</a>.</p>
-<h2 id="json-report"><a class="header" href="#json-report">JSON report</a></h2>
+<h2 id="json-report-1"><a class="header" href="#json-report-1">JSON report</a></h2>
 <p><code>veryl test --format json</code> writes a machine-readable report of the test results to stdout instead of the human-readable summary.
 It is useful to consume the results from CI or other tools.</p>
 <pre><code class="language-console">$ veryl test --format json
@@ -6995,7 +7538,7 @@ section of <code>Veryl.toml</code>.</p>
 </table>
 </div>
 <p>If no <code>--dump-*</code> flag is given, all three of area / timing / power are dumped.</p>
-<h2 id="json-report-1"><a class="header" href="#json-report-1">JSON report</a></h2>
+<h2 id="json-report-2"><a class="header" href="#json-report-2">JSON report</a></h2>
 <p><code>--format json</code> writes a machine-readable report to stdout instead of the human-readable summary.</p>
 <pre><code class="language-console">$ veryl synth --format json
 </code></pre>
@@ -8274,6 +8817,10 @@ requires a named identifier.</p>
 <h3 id="call_non_function"><a class="header" href="#call_non_function">call_non_function</a></h3>
 <p>This error is reported when a non-function symbol is called as if it were a function.
 Remove the call, or replace the symbol with an actual function.</p>
+<h3 id="clock_reset_union_member"><a class="header" href="#clock_reset_union_member">clock_reset_union_member</a></h3>
+<p>This error is reported when a union member is clock/reset-typed, or is a struct which has
+clock/reset members. Another member of the union could reinterpret the clock/reset as a
+value of another type. Move the clock/reset out of the union.</p>
 <h3 id="combinational_loop"><a class="header" href="#combinational_loop">combinational_loop</a></h3>
 <p>This error is reported when a combinational loop is detected, where the value of a
 signal depends on itself through purely combinational logic without any sequential
@@ -8330,7 +8877,9 @@ determined from a variable, port or parameter declaration.</p>
 <p>This error is reported when a value which is not clock/reset-typed is connected to a
 clock/reset port, or vice versa. Clock-ness and reset-ness are conferred only at a
 declaration, so the value should be bound to a clock/reset-typed signal in the parent
-(e.g. <code>let g: '_ clock = expr;</code>), and that signal should be connected.</p>
+(e.g. <code>let g: '_ clock = expr;</code>), and that signal should be connected.
+A port of a struct which has clock/reset members accepts only a value of the same struct
+type, so a value of another type should be cast to the struct type explicitly.</p>
 <h3 id="include_failure"><a class="header" href="#include_failure">include_failure</a></h3>
 <p>This error is reported when a file referenced by an <code>include</code> declaration cannot be read.
 Check the path and file permissions.</p>
@@ -8375,6 +8924,10 @@ other than <code>(way: inline / lang: sv)</code>.</p>
 <h3 id="invalid_enum_variant"><a class="header" href="#invalid_enum_variant">invalid_enum_variant</a></h3>
 <p>This error is reported when an enum variant’s value does not match the encoding declared
 for the enum (e.g. one-hot, gray).</p>
+<h3 id="invalid_export"><a class="header" href="#invalid_export">invalid_export</a></h3>
+<p>This error is reported when <a href="#export-attribute"><code>export</code></a>
+attribute is attached to something other than a package or an interface, or when the
+conditions to be exported are not satisfied.</p>
 <h3 id="invalid_factor"><a class="header" href="#invalid_factor">invalid_factor</a></h3>
 <p>This error is reported when a non-value symbol (e.g. a module name) is used as a factor
 in an expression.
@@ -8448,7 +9001,9 @@ Use <code>$bits</code> to get the bit width of a type (e.g. <code>logic&lt;$bits
 Remove or relocate the statement.</p>
 <h3 id="invalid_tb_usage"><a class="header" href="#invalid_tb_usage">invalid_tb_usage</a></h3>
 <p>This error is reported when a <code>$tb::*</code> or <code>$comp::*</code> component is used outside a <code>#[test]</code>
-module. Move the usage inside a test module.</p>
+module. Move the usage inside a test module.
+It is also reported when a method of a <code>$comp::*</code> component or <code>$tb::runtime_args</code> is called
+outside an <code>initial</code> or <code>final</code> block.</p>
 <h3 id="invalid_test"><a class="header" href="#invalid_test">invalid_test</a></h3>
 <p>This error is reported when a <code>#[test]</code> declaration is malformed.</p>
 <h3 id="invalid_type_declaration"><a class="header" href="#invalid_type_declaration">invalid_type_declaration</a></h3>
@@ -8484,7 +9039,10 @@ match the declaration.</p>
 <h3 id="mismatch_type"><a class="header" href="#mismatch_type">mismatch_type</a></h3>
 <p>This error is reported when a value is used in a position that requires a different
 type. Examples include incompatible assignments and function arguments whose type does
-not match the parameter.</p>
+not match the parameter.
+An enum variable accepts only a value of the same enum type, so assigning a non-enum
+value or a value of another enum type also reports this error. Use an explicit cast
+(e.g. <code>x as EnumA</code>) if it is intended.</p>
 <h3 id="missing_clock_domain"><a class="header" href="#missing_clock_domain">missing_clock_domain</a></h3>
 <p>This error is reported when a module has multiple clocks but lacks clock domain
 annotations on its ports. Add the annotations.</p>
@@ -8515,6 +9073,11 @@ Add the required port connection at instantiation.</p>
 <h3 id="missing_tri"><a class="header" href="#missing_tri">missing_tri</a></h3>
 <p>This error is reported when an <code>inout</code> port is declared without the <code>tri</code> type modifier.
 Add the <code>tri</code> modifier.</p>
+<h3 id="mixed_clock_reset_struct_member"><a class="header" href="#mixed_clock_reset_struct_member">mixed_clock_reset_struct_member</a></h3>
+<p>This error is reported when a struct which has clock/reset members, nested structs
+included, has a member of another type or of another clock/reset kind (e.g. <code>clock</code> and
+<code>clock_posedge</code>). Members of the same kind with different widths are allowed. Make all
+members the same kind of clock/reset, or move the other members out of the struct.</p>
 <h3 id="mixed_function_argument"><a class="header" href="#mixed_function_argument">mixed_function_argument</a></h3>
 <p>This error is reported when both positional arguments and named arguments are used in
 the same function call. Use one style consistently.</p>
@@ -8752,7 +9315,7 @@ Add the <code>_</code> prefix to its name to mark it as intentionally unused, or
         <script src="searcher-09f2665d.js"></script>
 
         <script src="clipboard-1626706a.min.js"></script>
-        <script src="highlight-c1a32737.js"></script>
+        <script src="highlight-b53b4fa1.js"></script>
         <script src="book-45fd71ce.js"></script>
 
         <!-- Custom JS scripts -->

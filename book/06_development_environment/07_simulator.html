@@ -133,7 +133,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-f31a796d.js";
+            window.path_to_searchindex_js = "../searchindex-4aee3b4c.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-29f14ec0.js"></script>
@@ -292,6 +292,9 @@ No external simulator installation is required.</p>
 <p>The <code>cc</code> backend requires <code>cc</code> (typically <code>gcc</code> or <code>clang</code>) to be available on <code>PATH</code>.
 If <code>cc</code> is missing, or a particular construct is not yet covered by the <code>cc</code> emitter, the simulator transparently falls back to Cranelift for that part.
 Use <code>veryl test --backend-validate</code> to dual-run the <code>cc</code> backend against Cranelift and abort on any divergence.</p>
+<p>The <code>cc</code> backend caches the compiled code in Veryl’s cache directory (e.g. <code>~/.cache/veryl/aot_c</code> on Linux), so the next run of an unchanged design skips the compilation.
+A cache entry which is not used for 7 days is removed automatically.
+The retention period can be changed by the <code>VERYL_AOT_C_RETAIN_DAYS</code> environment variable, and <code>0</code> keeps every entry.</p>
 <p>For SystemVerilog test and cocotb test, an external RTL simulator is required.
 Supported simulators are below:</p>
 <ul>
@@ -385,7 +388,7 @@ The supported version of <code>cocotb</code> is 1.9.x and 2.0.x.</p>
         <script src="../searcher-09f2665d.js"></script>
 
         <script src="../clipboard-1626706a.min.js"></script>
-        <script src="../highlight-c1a32737.js"></script>
+        <script src="../highlight-b53b4fa1.js"></script>
         <script src="../book-45fd71ce.js"></script>
 
         <!-- Custom JS scripts -->

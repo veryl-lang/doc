@@ -133,7 +133,7 @@
             const path_to_root = "../../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../searchindex-91984456.js";
+            window.path_to_searchindex_js = "../../searchindex-0e3a0446.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-dc67cae0.js"></script>
@@ -327,6 +327,30 @@
     }
 }
 </code></pre>
+<h2 id="構造体内のクロックリセット"><a class="header" href="#構造体内のクロックリセット">構造体内のクロック／リセット</a></h2>
+<p>構造体はクロックとリセットのメンバーを持つことができます。そのような構造体のメンバーは、ネストした構造体も含めてすべて同じ種類のクロックまたはリセットでなければなりませんが、幅は異なっていても構いません（<a href="../../07_appendix/02_semantic_error.html#mixed_clock_reset_struct_member"><code>mixed_clock_reset_struct_member</code></a> を参照）。そのような構造体のビット選択や部分選択は種類を保つため、クロック/リセットポートに直接接続できます。</p>
+<pre><code class="language-veryl playground">module ModuleA (
+    i_clk: input clock&lt;2&gt;,
+) {
+    struct Clocks {
+        a: clock   ,
+        b: clock&lt;2&gt;,
+    }
+
+    var clks: Clocks;
+
+    assign clks.a = i_clk[0];
+    assign clks.b = i_clk;
+
+    inst u: ModuleB (
+        i_clk: clks[1],
+    );
+}
+
+module ModuleB (
+    i_clk: input clock,
+) {}
+</code></pre>
 <h2 id="デフォルトクロックとリセット"><a class="header" href="#デフォルトクロックとリセット">デフォルトクロックとリセット</a></h2>
 <p>クロックが複数あるものの、 <code>always_ff</code> では単一のクロックしか使われない場合があります。このような場合に <code>default</code> 型修飾子を使ってデフォルトのクロックとリセットを明示することができます。</p>
 <pre><code class="language-veryl playground">module ModuleA (
@@ -342,6 +366,7 @@
     }
 }
 </code></pre>
+<p>デフォルトクロックとデフォルトリセットは異なるクロックドメインに属していても構いません。これらは <code>always_ff</code> で使われる箇所で検査され、その検査は <code>unsafe (cdc)</code> で抑制できます。</p>
 <h2 id="リセット値リテラル"><a class="header" href="#リセット値リテラル">リセット値リテラル</a></h2>
 <p><code>reset_active</code> と <code>reset_inactive</code> はリセットのアクティブ値と非アクティブ値を表すリテラルです。リセットの極性に依存せずにリセット値を記述するために使えます。実際の値は相手側のリセット型によって決まります。</p>
 <div class="table-wrapper">
@@ -438,7 +463,7 @@ module ModuleB (
         <script src="../../searcher-09f2665d.js"></script>
 
         <script src="../../clipboard-1626706a.min.js"></script>
-        <script src="../../highlight-c1a32737.js"></script>
+        <script src="../../highlight-b53b4fa1.js"></script>
         <script src="../../book-45fd71ce.js"></script>
 
         <!-- Custom JS scripts -->

@@ -133,7 +133,7 @@
             const path_to_root = "../../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../searchindex-91984456.js";
+            window.path_to_searchindex_js = "../../searchindex-0e3a0446.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-dc67cae0.js"></script>
@@ -286,6 +286,39 @@ module ModuleA {
     let _b: logic = $clog2(1);
 }
 </code></pre>
+<h2 id="システム関数"><a class="header" href="#システム関数">システム関数</a></h2>
+<p>以下の SystemVerilog のシステムタスクとシステム関数（IEEE Std 1800-2023 Clause 20 および 21）を使用でき、そのまま SystemVerilog に出力されます。ただし、ネイティブシミュレータがサポートするのはその一部だけです。また、<a href="../13_integrated_test.html#native-test">ネイティブテスト</a>用に <code>$assert</code> と <code>$assert_continue</code> も使用できます。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>分類</th><th>関数</th></tr>
+</thead>
+<tbody>
+<tr><td>シミュレーション制御</td><td><code>$stop</code>, <code>$finish</code>, <code>$exit</code></td></tr>
+<tr><td>シミュレーション時間</td><td><code>$time</code>, <code>$stime</code>, <code>$realtime</code></td></tr>
+<tr><td>タイムスケール</td><td><code>$timeunit</code>, <code>$timeprecision</code>, <code>$printtimescale</code>, <code>$timeformat</code></td></tr>
+<tr><td>変換</td><td><code>$rtoi</code>, <code>$itor</code>, <code>$realtobits</code>, <code>$bitstoreal</code>, <code>$shortrealtobits</code>, <code>$bitstoshortreal</code>, <code>$signed</code>, <code>$unsigned</code>, <code>$cast</code></td></tr>
+<tr><td>データ問い合わせ</td><td><code>$typename</code>, <code>$bits</code>, <code>$isunbounded</code></td></tr>
+<tr><td>配列問い合わせ</td><td><code>$dimensions</code>, <code>$unpacked_dimensions</code>, <code>$left</code>, <code>$right</code>, <code>$low</code>, <code>$high</code>, <code>$increment</code>, <code>$size</code></td></tr>
+<tr><td>数学関数</td><td><code>$clog2</code>, <code>$ln</code>, <code>$log10</code>, <code>$exp</code>, <code>$sqrt</code>, <code>$pow</code>, <code>$floor</code>, <code>$ceil</code>, <code>$sin</code>, <code>$cos</code>, <code>$tan</code>, <code>$asin</code>, <code>$acos</code>, <code>$atan</code>, <code>$atan2</code>, <code>$hypot</code>, <code>$sinh</code>, <code>$cosh</code>, <code>$tanh</code>, <code>$asinh</code>, <code>$acosh</code>, <code>$atanh</code></td></tr>
+<tr><td>ビットベクタ</td><td><code>$countbits</code>, <code>$countones</code>, <code>$onehot</code>, <code>$onehot0</code>, <code>$isunknown</code></td></tr>
+<tr><td>重大度</td><td><code>$fatal</code>, <code>$error</code>, <code>$warning</code>, <code>$info</code></td></tr>
+<tr><td>アサーション制御</td><td><code>$asserton</code>, <code>$assertoff</code>, <code>$assertkill</code>, <code>$assertpasson</code>, <code>$assertpassoff</code>, <code>$assertfailon</code>, <code>$assertfailoff</code>, <code>$assertnonvacuouson</code>, <code>$assertvacuousoff</code>, <code>$assertcontrol</code></td></tr>
+<tr><td>サンプル値</td><td><code>$sampled</code>, <code>$rose</code>, <code>$fell</code>, <code>$stable</code>, <code>$changed</code>, <code>$past</code>, <code>$past_gclk</code>, <code>$rose_gclk</code>, <code>$fell_gclk</code>, <code>$stable_gclk</code>, <code>$changed_gclk</code>, <code>$future_gclk</code>, <code>$rising_gclk</code>, <code>$falling_gclk</code>, <code>$steady_gclk</code>, <code>$changing_gclk</code></td></tr>
+<tr><td>組み込みカバレッジアクセス</td><td><code>$coverage_control</code>, <code>$coverage_get_max</code>, <code>$coverage_get</code>, <code>$coverage_merge</code>, <code>$coverage_save</code></td></tr>
+<tr><td>定義済みカバレッジ</td><td><code>$set_coverage_db_name</code>, <code>$load_coverage_db</code>, <code>$get_coverage</code></td></tr>
+<tr><td>確率分布</td><td><code>$random</code>, <code>$urandom</code>, <code>$urandom_range</code>, <code>$dist_uniform</code>, <code>$dist_normal</code>, <code>$dist_exponential</code>, <code>$dist_poisson</code>, <code>$dist_chi_square</code>, <code>$dist_t</code>, <code>$dist_erlang</code></td></tr>
+<tr><td>確率的解析</td><td><code>$q_initialize</code>, <code>$q_add</code>, <code>$q_remove</code>, <code>$q_full</code>, <code>$q_exam</code></td></tr>
+<tr><td>PLA モデリング</td><td><code>$async$and$array</code>, <code>$sync$and$array</code>, <code>$async$and$plane</code>, <code>$sync$and$plane</code>, <code>$async$nand$array</code>, <code>$sync$nand$array</code>, <code>$async$nand$plane</code>, <code>$sync$nand$plane</code>, <code>$async$or$array</code>, <code>$sync$or$array</code>, <code>$async$or$plane</code>, <code>$sync$or$plane</code>, <code>$async$nor$array</code>, <code>$sync$nor$array</code>, <code>$async$nor$plane</code>, <code>$sync$nor$plane</code></td></tr>
+<tr><td>その他</td><td><code>$system</code></td></tr>
+<tr><td>入出力</td><td><code>$display</code>, <code>$displayb</code>, <code>$displayo</code>, <code>$displayh</code>, <code>$write</code>, <code>$writeb</code>, <code>$writeo</code>, <code>$writeh</code>, <code>$strobe</code>, <code>$strobeb</code>, <code>$strobeo</code>, <code>$strobeh</code>, <code>$monitor</code>, <code>$monitorb</code>, <code>$monitoro</code>, <code>$monitorh</code>, <code>$monitoron</code>, <code>$monitoroff</code>, <code>$fopen</code>, <code>$fclose</code>, <code>$fdisplay</code>, <code>$fdisplayb</code>, <code>$fdisplayo</code>, <code>$fdisplayh</code>, <code>$fwrite</code>, <code>$fwriteb</code>, <code>$fwriteo</code>, <code>$fwriteh</code>, <code>$fstrobe</code>, <code>$fstrobeb</code>, <code>$fstrobeo</code>, <code>$fstrobeh</code>, <code>$fmonitor</code>, <code>$fmonitorb</code>, <code>$fmonitoro</code>, <code>$fmonitorh</code>, <code>$swrite</code>, <code>$swriteb</code>, <code>$swriteo</code>, <code>$swriteh</code>, <code>$sformat</code>, <code>$sformatf</code>, <code>$fgetc</code>, <code>$ungetc</code>, <code>$fgets</code>, <code>$fscanf</code>, <code>$sscanf</code>, <code>$fread</code>, <code>$ftell</code>, <code>$fseek</code>, <code>$rewind</code>, <code>$fflush</code>, <code>$ferror</code>, <code>$feof</code></td></tr>
+<tr><td>ファイルからのメモリ配列データの読み込み</td><td><code>$readmemb</code>, <code>$readmemh</code></td></tr>
+<tr><td>ファイルへのメモリ配列データの書き出し</td><td><code>$writememb</code>, <code>$writememh</code></td></tr>
+<tr><td>コマンドライン入力</td><td><code>$test$plusargs</code>, <code>$value$plusargs</code></td></tr>
+<tr><td>VCD ファイル</td><td><code>$dumpfile</code>, <code>$dumpvars</code>, <code>$dumpoff</code>, <code>$dumpon</code>, <code>$dumpall</code>, <code>$dumplimit</code>, <code>$dumpflush</code>, <code>$dumpports</code>, <code>$dumpportsoff</code>, <code>$dumpportson</code>, <code>$dumpportsall</code>, <code>$dumpportslimit</code>, <code>$dumpportsflush</code></td></tr>
+</tbody>
+</table>
+</div>
 <h2 id="名前付き引数"><a class="header" href="#名前付き引数">名前付き引数</a></h2>
 <p>多くの引数を持つ関数では、名前付き引数による関数呼び出しが便利です。名前付き引数と位置引数を混在させることはできません。</p>
 <pre><code class="language-veryl playground">module ModuleA {
@@ -365,7 +398,7 @@ module ModuleA {
         <script src="../../searcher-09f2665d.js"></script>
 
         <script src="../../clipboard-1626706a.min.js"></script>
-        <script src="../../highlight-c1a32737.js"></script>
+        <script src="../../highlight-b53b4fa1.js"></script>
         <script src="../../book-45fd71ce.js"></script>
 
         <!-- Custom JS scripts -->

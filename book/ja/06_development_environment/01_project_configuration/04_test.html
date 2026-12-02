@@ -133,7 +133,7 @@
             const path_to_root = "../../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../searchindex-91984456.js";
+            window.path_to_searchindex_js = "../../searchindex-0e3a0446.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-dc67cae0.js"></script>
@@ -328,6 +328,12 @@ four_state = true
 <li><code>"wasm"</code> – コミット済みのビルド済みバイナリ</li>
 </ul>
 <p>未設定の場合、<code>veryl test</code> は cargo が利用可能ならソースからビルドし、そうでなければコミット済みのビルド済み wasm にフォールバックします。</p>
+<h3 id="shared_modules-フィールド"><a class="header" href="#shared_modules-フィールド"><code>shared_modules</code> フィールド</a></h3>
+<p><code>shared_modules</code> フィールドは、ネイティブシミュレータでインスタンス間で 1 つのスケジュールとコンパイル済みコードを共有するモジュールを指定します。マルチコア設計のコアのように、多数インスタンス化される大きなモジュールに有効です。モジュールがインスタンスごとではなく 1 回だけコンパイルされるため、シミュレーションモデルのビルド時間とシミュレーションの実行時間がともに短縮されます。ただし、小さなデザインではインスタンスと親の間の境界のオーバーヘッドにより、かえってシミュレーションが遅くなることがあります。</p>
+<pre><code class="language-toml">[test]
+shared_modules = ["Core", "Tile"]
+</code></pre>
+<p>共有できないモジュールは、警告とともに通常のビルドにフォールバックします。リストされたモジュールを 2 回以上インスタンス化するテストがない場合も警告が報告されます。</p>
 <h2 id="testverilator-セクション"><a class="header" href="#testverilator-セクション"><code>[test.verilator]</code> セクション</a></h2>
 <p>このセクションはVerilatorによるテストの設定です。</p>
 <div class="table-wrapper">
@@ -434,7 +440,7 @@ four_state = true
         <script src="../../searcher-09f2665d.js"></script>
 
         <script src="../../clipboard-1626706a.min.js"></script>
-        <script src="../../highlight-c1a32737.js"></script>
+        <script src="../../highlight-b53b4fa1.js"></script>
         <script src="../../book-45fd71ce.js"></script>
 
         <!-- Custom JS scripts -->

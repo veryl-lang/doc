@@ -133,7 +133,7 @@
             const path_to_root = "../../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../searchindex-91984456.js";
+            window.path_to_searchindex_js = "../../searchindex-0e3a0446.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-dc67cae0.js"></script>
@@ -450,7 +450,7 @@ module ModuleB {
     );
 }
 </code></pre>
-<h2 id="inline-アトリビュート"><a class="header" href="#inline-アトリビュート"><code>inline</code> アトリビュート</a></h2>
+<h2 id="inline-attribute"><a class="header" href="#inline-attribute"><code>inline</code> アトリビュート</a></h2>
 <p>インターフェース内で宣言された関数に <code>inline</code> アトリビュートを付けると、生成される SystemVerilog では関数呼び出しがその式に置き換えられます。頻繁に実行される箇所での関数呼び出しは SystemVerilog シミュレータでのシミュレーションのボトルネックになることがあります。このアトリビュートはそのような場合に役立ちます。</p>
 <p><code>inline</code> アトリビュートを付けた関数は以下の条件を満たす必要があります。</p>
 <ul>
@@ -486,6 +486,44 @@ module ModuleA (
 }
 </code></pre>
 <p>関数の戻り値としての意味を保つため、インライン化された式は、インターフェース用に生成されるパッケージで定義された戻り値の型にキャストされます。</p>
+<h2 id="export-attribute"><a class="header" href="#export-attribute"><code>export</code> アトリビュート</a></h2>
+<p><code>export</code> アトリビュートは、パッケージやインターフェースをユーザ定義コンポーネントから使えるようにします。Veryl はマークされたパッケージとインターフェースの記述を出力し、コンポーネントはそれらを Rust の型としてインポートします（<a href="../13_integrated_test/02_writing_a_component.html#types-imported-from-veryl">Veryl からインポートした型</a>を参照）。</p>
+<pre><code class="language-veryl">#[export]
+package BusPkg {
+    enum Mode: logic&lt;2&gt; {
+        Idle = 1,
+        Busy = 2,
+    }
+    struct BusConfig {
+        mode: Mode    ,
+        regs: logic&lt;8&gt;,
+    }
+    const DEFAULT_MODE: Mode = Mode::Busy;
+}
+
+#[export]
+interface BusIf {
+    var valid: logic            ;
+    var cfg  : BusPkg::BusConfig;
+    var ready: logic            ;
+
+    modport master {
+        valid: output,
+        cfg  : output,
+        ready: input ,
+    }
+}
+</code></pre>
+<p><code>export</code> アトリビュートを付けたパッケージやインターフェースは、以下の条件を満たす必要があります：</p>
+<ul>
+<li>そのプロジェクトの <code>Veryl.toml</code> に、記述の出力先となる <code>[[exports]]</code> エントリが宣言されていること。</li>
+<li>型がそれ自身で確定するよう、パラメータやジェネリックパラメータを持たないこと。</li>
+<li><code>export</code> アトリビュートを付けたパッケージ以外のパッケージを参照しないこと。</li>
+<li>型がビットベクタ、enum、パック構造体、およびそれらのパック配列であること。union とアンパック配列はサポートされません。定数は <code>string</code> 型でも構いません。</li>
+<li>enum と定数の各値は最大 128 ビット幅で、enum の値は X や Z を含まないこと。</li>
+<li>modport のメンバーが <code>input</code> または <code>output</code> であること。</li>
+</ul>
+<p>パッケージやインターフェース内の関数は記述されません。</p>
 <h2 id="align-アトリビュート"><a class="header" href="#align-アトリビュート"><code>align</code> アトリビュート</a></h2>
 <p><code>align</code> アトリビュートはフォーマッタの垂直方向の整列を制御することができます。<code>number</code> が <code>align</code> の引数として指定されたとき、全ての数値は整列されます。<code>identifier</code> も使用可能です。</p>
 <pre><code class="language-veryl playground">module ModuleA {
@@ -523,6 +561,20 @@ module ModuleA (
 <ul>
 <li><code>skip</code>: <code>veryl fmt</code> はモジュール、インターフェース、パッケージをフォーマットしない</li>
 </ul>
+<h2 id="enum_member_prefix-アトリビュート"><a class="header" href="#enum_member_prefix-アトリビュート"><code>enum_member_prefix</code> アトリビュート</a></h2>
+<p>enum のメンバーは、SystemVerilog では enum 名をプレフィックスとして出力されます（例：<code>State::Idle</code> は <code>State_Idle</code> として出力されます）。<code>enum_member_prefix</code> アトリビュートはこのプレフィックスを変更します。</p>
+<pre><code class="language-veryl playground">module ModuleA {
+    #[enum_member_prefix(ST)]
+    enum State: logic&lt;2&gt; {
+        Idle, // `ST_Idle` として出力される
+        Run,
+        Done,
+    }
+
+    var s: State;
+    assign s = State::Idle;
+}
+</code></pre>
 
                     </main>
 
@@ -576,7 +628,7 @@ module ModuleA (
         <script src="../../searcher-09f2665d.js"></script>
 
         <script src="../../clipboard-1626706a.min.js"></script>
-        <script src="../../highlight-c1a32737.js"></script>
+        <script src="../../highlight-b53b4fa1.js"></script>
         <script src="../../book-45fd71ce.js"></script>
 
         <!-- Custom JS scripts -->

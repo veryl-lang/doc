@@ -133,7 +133,7 @@
             const path_to_root = "../../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../searchindex-f31a796d.js";
+            window.path_to_searchindex_js = "../../searchindex-4aee3b4c.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-29f14ec0.js"></script>
@@ -338,6 +338,15 @@ four_state = true
 <li><code>"wasm"</code> – a committed prebuilt binary</li>
 </ul>
 <p>When unset, <code>veryl test</code> builds from source if cargo is available and falls back to a committed prebuilt wasm otherwise.</p>
+<h3 id="the-shared_modules-field"><a class="header" href="#the-shared_modules-field">The <code>shared_modules</code> field</a></h3>
+<p>The <code>shared_modules</code> field specifies modules whose instances share one schedule and one compiled code in the native simulator.
+It is worth it for a large module instantiated many times, such as a core of a multi-core design: the module is compiled once instead of once per instance, which shortens both the time to build the simulation model and the simulation run time.
+For a small design, however, the overhead at the boundary between the instances and their parent may make the simulation slower.</p>
+<pre><code class="language-toml">[test]
+shared_modules = ["Core", "Tile"]
+</code></pre>
+<p>A module which can’t be shared falls back to the normal build with a warning.
+A warning is also reported if no test instantiates a listed module more than once.</p>
 <h2 id="the-testverilator-section"><a class="header" href="#the-testverilator-section">The <code>[test.verilator]</code> section</a></h2>
 <p>This section contains configurations of test by Verilator.</p>
 <div class="table-wrapper">
@@ -444,7 +453,7 @@ four_state = true
         <script src="../../searcher-09f2665d.js"></script>
 
         <script src="../../clipboard-1626706a.min.js"></script>
-        <script src="../../highlight-c1a32737.js"></script>
+        <script src="../../highlight-b53b4fa1.js"></script>
         <script src="../../book-45fd71ce.js"></script>
 
         <!-- Custom JS scripts -->

@@ -133,7 +133,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-91984456.js";
+            window.path_to_searchindex_js = "../searchindex-0e3a0446.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-dc67cae0.js"></script>
@@ -283,6 +283,8 @@
 <p>このエラーは、名前付きの識別子が必要な位置で匿名識別子（<code>_</code>）が使われた場合に報告されます。</p>
 <h3 id="call_non_function"><a class="header" href="#call_non_function">call_non_function</a></h3>
 <p>このエラーは、関数でないシンボルを関数として呼び出した場合に報告されます。呼び出しを削除するか、実際の関数シンボルに置き換えてください。</p>
+<h3 id="clock_reset_union_member"><a class="header" href="#clock_reset_union_member">clock_reset_union_member</a></h3>
+<p>このエラーは、union のメンバーがクロック/リセット型であるか、クロック/リセットのメンバーを持つ構造体である場合に報告されます。union の他のメンバーによって、クロック/リセットが別の型の値として再解釈される可能性があるためです。クロック/リセットを union の外に移動してください。</p>
 <h3 id="combinational_loop"><a class="header" href="#combinational_loop">combinational_loop</a></h3>
 <p>このエラーは、シーケンシャル要素を介さず、信号の値が純粋な組み合わせ論理を通じて自分自身に依存している場合に報告されます。ループは <code>assign</code> 宣言、<code>always_comb</code> ブロック、関数呼び出し、またはインスタンス化されたモジュールやインターフェースによって形成され得ます。少なくとも 1 つのパス上にレジスタ (<code>always_ff</code>) を挿入するか、依存関係の連鎖が終了するように設計を再構成してループを解消してください。</p>
 <h3 id="combinational_loop_position_overflow"><a class="header" href="#combinational_loop_position_overflow">combinational_loop_position_overflow</a></h3>
@@ -310,7 +312,7 @@
 <h3 id="generic_inference_failed"><a class="header" href="#generic_inference_failed">generic_inference_failed</a></h3>
 <p>このエラーは、関数呼び出しのジェネリック実引数が省略されているものの、コンパイラが実引数からそれらを推論できない場合に報告されます。<code>::&lt;&gt;</code> により明示的にジェネリック引数を与えるか、変数、ポート、パラメータの宣言から幅を決定できる実引数を渡してください。</p>
 <h3 id="implicit_clock_conversion"><a class="header" href="#implicit_clock_conversion">implicit_clock_conversion</a></h3>
-<p>このエラーは、clock/reset 型でない値が clock/reset ポートに接続された場合、またはその逆の場合に報告されます。clock 性・reset 性は宣言でのみ与えられるため、その値を親側で clock/reset 型の信号に束縛し（例: <code>let g: '_ clock = expr;</code>）、その信号を接続してください。</p>
+<p>このエラーは、clock/reset 型でない値が clock/reset ポートに接続された場合、またはその逆の場合に報告されます。clock 性・reset 性は宣言でのみ与えられるため、その値を親側で clock/reset 型の信号に束縛し（例: <code>let g: '_ clock = expr;</code>）、その信号を接続してください。clock/reset のメンバーを持つ構造体のポートは同じ構造体型の値しか受け付けないため、他の型の値は明示的にその構造体型へキャストしてください。</p>
 <h3 id="include_failure"><a class="header" href="#include_failure">include_failure</a></h3>
 <p>このエラーは、<code>include</code> 宣言が参照するファイルを読み込めない場合に報告されます。パスとファイルパーミッションを確認してください。</p>
 <h3 id="incompat_proto"><a class="header" href="#incompat_proto">incompat_proto</a></h3>
@@ -337,6 +339,8 @@
 <p>このエラーは、embed 識別子の参照が <code>(way: inline / lang: sv)</code> 以外の embed ブロックに現れた場合に報告されます。</p>
 <h3 id="invalid_enum_variant"><a class="header" href="#invalid_enum_variant">invalid_enum_variant</a></h3>
 <p>このエラーは、enum バリアントの値がその enum に指定されたエンコーディング（one-hot、gray など）と一致しない場合に報告されます。</p>
+<h3 id="invalid_export"><a class="header" href="#invalid_export">invalid_export</a></h3>
+<p>このエラーは、<a href="../05_language_reference/06_declaration/08_attribute.html#export-attribute"><code>export</code></a> アトリビュートがパッケージやインターフェース以外に付けられた場合、またはエクスポートの条件を満たさない場合に報告されます。</p>
 <h3 id="invalid_factor"><a class="header" href="#invalid_factor">invalid_factor</a></h3>
 <p>このエラーは、値ではないシンボル（例：モジュール名）が式の因子として使われた場合に報告されます。また、リセット値リテラル (<code>reset_active</code> / <code>reset_inactive</code>) が極性を決定できない場所で使われた場合にも報告されます。</p>
 <h3 id="invalid_for_range"><a class="header" href="#invalid_for_range">invalid_for_range</a></h3>
@@ -376,7 +380,7 @@
 <h3 id="invalid_statement"><a class="header" href="#invalid_statement">invalid_statement</a></h3>
 <p>このエラーは、文がそれを許可していない位置に書かれた場合（例：関数外の <code>return</code>）に報告されます。文を削除するか、適切な位置に移動してください。</p>
 <h3 id="invalid_tb_usage"><a class="header" href="#invalid_tb_usage">invalid_tb_usage</a></h3>
-<p>このエラーは、<code>$tb::*</code> または <code>$comp::*</code> のコンポーネントが <code>#[test]</code> モジュールの外で使われた場合に報告されます。テストモジュール内に移動してください。</p>
+<p>このエラーは、<code>$tb::*</code> または <code>$comp::*</code> のコンポーネントが <code>#[test]</code> モジュールの外で使われた場合に報告されます。テストモジュール内に移動してください。また、<code>$comp::*</code> のコンポーネントや <code>$tb::runtime_args</code> のメソッドが <code>initial</code> ブロックまたは <code>final</code> ブロックの外で呼ばれた場合にも報告されます。</p>
 <h3 id="invalid_test"><a class="header" href="#invalid_test">invalid_test</a></h3>
 <p>このエラーは、<code>#[test]</code> 宣言が不正な形をしている場合に報告されます。</p>
 <h3 id="invalid_type_declaration"><a class="header" href="#invalid_type_declaration">invalid_type_declaration</a></h3>
@@ -400,7 +404,7 @@
 <h3 id="mismatch_generics_arity"><a class="header" href="#mismatch_generics_arity">mismatch_generics_arity</a></h3>
 <p>このエラーは、呼び出し時のジェネリック引数の個数が宣言と一致しない場合に報告されます。</p>
 <h3 id="mismatch_type"><a class="header" href="#mismatch_type">mismatch_type</a></h3>
-<p>このエラーは、ある値が別の型を要求する位置で使われた場合に報告されます。代入の型不一致や、関数引数の型不一致などが含まれます。</p>
+<p>このエラーは、ある値が別の型を要求する位置で使われた場合に報告されます。代入の型不一致や、関数引数の型不一致などが含まれます。enum 変数は同じ enum 型の値しか受け付けないため、enum でない値や別の enum 型の値を代入した場合もこのエラーが報告されます。意図したものであれば、明示的なキャスト（例：<code>x as EnumA</code>）を使ってください。</p>
 <h3 id="missing_clock_domain"><a class="header" href="#missing_clock_domain">missing_clock_domain</a></h3>
 <p>このエラーは、モジュールが複数のクロックを持つのに、ポートにクロックドメインアノテーションが付いていない場合に報告されます。アノテーションを追加してください。</p>
 <h3 id="missing_clock_signal"><a class="header" href="#missing_clock_signal">missing_clock_signal</a></h3>
@@ -417,6 +421,8 @@
 <p>このエラーは、<code>$tb::*</code> のテストベンチコンポーネントが必要なポート（例：<code>$tb::reset_gen</code> の <code>clk</code> ポート）を接続せずにインスタンス化された場合に報告されます。インスタンス化時に必要なポート接続を追加してください。</p>
 <h3 id="missing_tri"><a class="header" href="#missing_tri">missing_tri</a></h3>
 <p>このエラーは、<code>inout</code> ポートが <code>tri</code> 型修飾子なしで宣言された場合に報告されます。<code>tri</code> 修飾子を追加してください。</p>
+<h3 id="mixed_clock_reset_struct_member"><a class="header" href="#mixed_clock_reset_struct_member">mixed_clock_reset_struct_member</a></h3>
+<p>このエラーは、クロック/リセットのメンバーを持つ構造体（ネストした構造体を含む）が、他の型や別の種類のクロック/リセットのメンバー（例：<code>clock</code> と <code>clock_posedge</code>）を持つ場合に報告されます。同じ種類で幅の異なるメンバーは許されます。すべてのメンバーを同じ種類のクロック/リセットにするか、他のメンバーを構造体の外に移動してください。</p>
 <h3 id="mixed_function_argument"><a class="header" href="#mixed_function_argument">mixed_function_argument</a></h3>
 <p>このエラーは、同じ関数呼び出しの中で位置引数と名前付き引数が混在している場合に報告されます。どちらか一方に統一してください。</p>
 <h3 id="multiple_assignment"><a class="header" href="#multiple_assignment">multiple_assignment</a></h3>
@@ -576,7 +582,7 @@
         <script src="../searcher-09f2665d.js"></script>
 
         <script src="../clipboard-1626706a.min.js"></script>
-        <script src="../highlight-c1a32737.js"></script>
+        <script src="../highlight-b53b4fa1.js"></script>
         <script src="../book-45fd71ce.js"></script>
 
         <!-- Custom JS scripts -->

@@ -133,7 +133,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-f31a796d.js";
+            window.path_to_searchindex_js = "../searchindex-4aee3b4c.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-29f14ec0.js"></script>
@@ -295,6 +295,7 @@
 <li><a href="01_project_configuration.html#the-properties-section"><code>[properties]</code></a> — Project properties.</li>
 <li><a href="01_project_configuration.html#the-dependencies-section"><code>[dependencies]</code></a> — Library dependencies.</li>
 <li><a href="01_project_configuration.html#the-components-section"><code>[[components]]</code></a> — Verification component packages.</li>
+<li><a href="01_project_configuration.html#the-exports-section"><code>[[exports]]</code></a> — Packages importing the types exported from Veryl.</li>
 </ul>
 <h2 id="the-project-section"><a class="header" href="#the-project-section">The <code>[project]</code> section</a></h2>
 <p>The first section of <code>Veryl.toml</code> is <code>[project]</code>.
@@ -380,6 +381,9 @@ Available configurations is <a href="./02_dependencies.html">here</a>.</p>
 <h2 id="the-components-section"><a class="header" href="#the-components-section">The <code>[[components]]</code> entries</a></h2>
 <p>A <code>[[components]]</code> entry registers a cargo package of verification components written in Rust.
 Available configurations is <a href="../05_language_reference/13_integrated_test/02_writing_a_component.html">here</a>.</p>
+<h2 id="the-exports-section"><a class="header" href="#the-exports-section">The <code>[[exports]]</code> entries</a></h2>
+<p>An <code>[[exports]]</code> entry declares a cargo package which imports the packages and interfaces marked <a href="../05_language_reference/06_declaration/08_attribute.html#export-attribute"><code>#[export]</code></a>.
+Available configurations is <a href="../05_language_reference/13_integrated_test/02_writing_a_component.html#types-imported-from-veryl">here</a>.</p>
 
                     </main>
 
@@ -433,7 +437,7 @@ Available configurations is <a href="../05_language_reference/13_integrated_test
         <script src="../searcher-09f2665d.js"></script>
 
         <script src="../clipboard-1626706a.min.js"></script>
-        <script src="../highlight-c1a32737.js"></script>
+        <script src="../highlight-b53b4fa1.js"></script>
         <script src="../book-45fd71ce.js"></script>
 
         <!-- Custom JS scripts -->

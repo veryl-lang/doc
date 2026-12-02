@@ -134,7 +134,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-91984456.js";
+            window.path_to_searchindex_js = "searchindex-0e3a0446.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-dc67cae0.js"></script>
@@ -953,6 +953,9 @@ source = "src"
 target = {type = "directory", path = "target"}
 </code></pre>
 <p>全設定の説明は<a href="#プロジェクト設定">こちら</a>。</p>
+<p>AI コーディングエージェントでプロジェクトを開発する場合は、<code>--agent</code> オプションで <code>AGENTS.md</code> も生成されます。これはエージェント向けにプロジェクトの構成と開発用コマンドを説明するものです。<code>veryl init</code> も <code>--agent</code> を受け付けます。</p>
+<pre><code>veryl new --agent hello
+</code></pre>
 <h2 id="コードを書く"><a class="header" href="#コードを書く">コードを書く</a></h2>
 <p>ソースコードはプロジェクトディレクトリ内のどこに書いても構いません。これは Veryl プロジェクトが独立したプロジェクトである場合もあれば、他のSystemVerilog プロジェクトに組み込まれている場合もあるからです。Veryl のソースコードの拡張子は <code>.veryl</code> です。</p>
 <p>例えば以下のコードを <code>src/hello.veryl</code> に書いてみましょう。</p>
@@ -1530,6 +1533,23 @@ You can define `struct` data types within module and package declarations but no
     }
 }
 </code></pre>
+<p><code>enum</code> は SystemVerilog と同様に強く型付けされています。<code>logic</code> の値や別の <code>enum</code> のバリアントなど、同じ <code>enum</code> 型でない値は、明示的な<a href="#型キャスト">型キャスト</a>なしに <code>enum</code> 変数へ代入できません。一方、<code>enum</code> の値はそのまま整数型の変数へ代入できます。</p>
+<pre><code class="language-veryl playground">module A (
+    i_a: input  logic&lt;2&gt;,
+    o_a: output logic&lt;2&gt;,
+) {
+    enum EnumA: logic&lt;2&gt; {
+        member_a,
+        member_b,
+    }
+
+    var a: EnumA;
+
+    // assign a = i_a; // error: mismatch_type
+    assign a   = i_a as EnumA;
+    assign o_a = a;
+}
+</code></pre>
 <div class="warning">
 You can define `enum` data types within module and package declarations but not interface declarations.
 </div>
@@ -1604,7 +1624,7 @@ You can define `union` data types within module and package declarations but not
     assign b[0] = 0;
     assign c[0] = 0;
     assign d[0] = 0;
-    assign e[0] = 0;
+    assign e[0] = EnumA::A;
 }
 </code></pre>
 <p><code>[X, Y, Z,,,]</code> のように多次元配列も定義できます。</p>
@@ -1626,7 +1646,7 @@ You can define `union` data types within module and package declarations but not
     assign b[0][0][0] = 0;
     assign c[0][0][0] = 0;
     assign d[0][0][0] = 0;
-    assign e[0][0][0] = 0;
+    assign e[0][0][0] = EnumA::A;
 }
 </code></pre>
 <div style="break-before: page; page-break-before: always;"></div>
@@ -1685,6 +1705,30 @@ You can define `union` data types within module and package declarations but not
     }
 }
 </code></pre>
+<h2 id="構造体内のクロックリセット"><a class="header" href="#構造体内のクロックリセット">構造体内のクロック／リセット</a></h2>
+<p>構造体はクロックとリセットのメンバーを持つことができます。そのような構造体のメンバーは、ネストした構造体も含めてすべて同じ種類のクロックまたはリセットでなければなりませんが、幅は異なっていても構いません（<a href="#mixed_clock_reset_struct_member"><code>mixed_clock_reset_struct_member</code></a> を参照）。そのような構造体のビット選択や部分選択は種類を保つため、クロック/リセットポートに直接接続できます。</p>
+<pre><code class="language-veryl playground">module ModuleA (
+    i_clk: input clock&lt;2&gt;,
+) {
+    struct Clocks {
+        a: clock   ,
+        b: clock&lt;2&gt;,
+    }
+
+    var clks: Clocks;
+
+    assign clks.a = i_clk[0];
+    assign clks.b = i_clk;
+
+    inst u: ModuleB (
+        i_clk: clks[1],
+    );
+}
+
+module ModuleB (
+    i_clk: input clock,
+) {}
+</code></pre>
 <h2 id="デフォルトクロックとリセット"><a class="header" href="#デフォルトクロックとリセット">デフォルトクロックとリセット</a></h2>
 <p>クロックが複数あるものの、 <code>always_ff</code> では単一のクロックしか使われない場合があります。このような場合に <code>default</code> 型修飾子を使ってデフォルトのクロックとリセットを明示することができます。</p>
 <pre><code class="language-veryl playground">module ModuleA (
@@ -1700,6 +1744,7 @@ You can define `union` data types within module and package declarations but not
     }
 }
 </code></pre>
+<p>デフォルトクロックとデフォルトリセットは異なるクロックドメインに属していても構いません。これらは <code>always_ff</code> で使われる箇所で検査され、その検査は <code>unsafe (cdc)</code> で抑制できます。</p>
 <h2 id="リセット値リテラル"><a class="header" href="#リセット値リテラル">リセット値リテラル</a></h2>
 <p><code>reset_active</code> と <code>reset_inactive</code> はリセットのアクティブ値と非アクティブ値を表すリテラルです。リセットの極性に依存せずにリセット値を記述するために使えます。実際の値は相手側のリセット型によって決まります。</p>
 <div class="table-wrapper">
@@ -1788,6 +1833,39 @@ module ModuleA {
     let _b: logic = $clog2(1);
 }
 </code></pre>
+<h2 id="システム関数"><a class="header" href="#システム関数">システム関数</a></h2>
+<p>以下の SystemVerilog のシステムタスクとシステム関数（IEEE Std 1800-2023 Clause 20 および 21）を使用でき、そのまま SystemVerilog に出力されます。ただし、ネイティブシミュレータがサポートするのはその一部だけです。また、<a href="#native-test">ネイティブテスト</a>用に <code>$assert</code> と <code>$assert_continue</code> も使用できます。</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>分類</th><th>関数</th></tr>
+</thead>
+<tbody>
+<tr><td>シミュレーション制御</td><td><code>$stop</code>, <code>$finish</code>, <code>$exit</code></td></tr>
+<tr><td>シミュレーション時間</td><td><code>$time</code>, <code>$stime</code>, <code>$realtime</code></td></tr>
+<tr><td>タイムスケール</td><td><code>$timeunit</code>, <code>$timeprecision</code>, <code>$printtimescale</code>, <code>$timeformat</code></td></tr>
+<tr><td>変換</td><td><code>$rtoi</code>, <code>$itor</code>, <code>$realtobits</code>, <code>$bitstoreal</code>, <code>$shortrealtobits</code>, <code>$bitstoshortreal</code>, <code>$signed</code>, <code>$unsigned</code>, <code>$cast</code></td></tr>
+<tr><td>データ問い合わせ</td><td><code>$typename</code>, <code>$bits</code>, <code>$isunbounded</code></td></tr>
+<tr><td>配列問い合わせ</td><td><code>$dimensions</code>, <code>$unpacked_dimensions</code>, <code>$left</code>, <code>$right</code>, <code>$low</code>, <code>$high</code>, <code>$increment</code>, <code>$size</code></td></tr>
+<tr><td>数学関数</td><td><code>$clog2</code>, <code>$ln</code>, <code>$log10</code>, <code>$exp</code>, <code>$sqrt</code>, <code>$pow</code>, <code>$floor</code>, <code>$ceil</code>, <code>$sin</code>, <code>$cos</code>, <code>$tan</code>, <code>$asin</code>, <code>$acos</code>, <code>$atan</code>, <code>$atan2</code>, <code>$hypot</code>, <code>$sinh</code>, <code>$cosh</code>, <code>$tanh</code>, <code>$asinh</code>, <code>$acosh</code>, <code>$atanh</code></td></tr>
+<tr><td>ビットベクタ</td><td><code>$countbits</code>, <code>$countones</code>, <code>$onehot</code>, <code>$onehot0</code>, <code>$isunknown</code></td></tr>
+<tr><td>重大度</td><td><code>$fatal</code>, <code>$error</code>, <code>$warning</code>, <code>$info</code></td></tr>
+<tr><td>アサーション制御</td><td><code>$asserton</code>, <code>$assertoff</code>, <code>$assertkill</code>, <code>$assertpasson</code>, <code>$assertpassoff</code>, <code>$assertfailon</code>, <code>$assertfailoff</code>, <code>$assertnonvacuouson</code>, <code>$assertvacuousoff</code>, <code>$assertcontrol</code></td></tr>
+<tr><td>サンプル値</td><td><code>$sampled</code>, <code>$rose</code>, <code>$fell</code>, <code>$stable</code>, <code>$changed</code>, <code>$past</code>, <code>$past_gclk</code>, <code>$rose_gclk</code>, <code>$fell_gclk</code>, <code>$stable_gclk</code>, <code>$changed_gclk</code>, <code>$future_gclk</code>, <code>$rising_gclk</code>, <code>$falling_gclk</code>, <code>$steady_gclk</code>, <code>$changing_gclk</code></td></tr>
+<tr><td>組み込みカバレッジアクセス</td><td><code>$coverage_control</code>, <code>$coverage_get_max</code>, <code>$coverage_get</code>, <code>$coverage_merge</code>, <code>$coverage_save</code></td></tr>
+<tr><td>定義済みカバレッジ</td><td><code>$set_coverage_db_name</code>, <code>$load_coverage_db</code>, <code>$get_coverage</code></td></tr>
+<tr><td>確率分布</td><td><code>$random</code>, <code>$urandom</code>, <code>$urandom_range</code>, <code>$dist_uniform</code>, <code>$dist_normal</code>, <code>$dist_exponential</code>, <code>$dist_poisson</code>, <code>$dist_chi_square</code>, <code>$dist_t</code>, <code>$dist_erlang</code></td></tr>
+<tr><td>確率的解析</td><td><code>$q_initialize</code>, <code>$q_add</code>, <code>$q_remove</code>, <code>$q_full</code>, <code>$q_exam</code></td></tr>
+<tr><td>PLA モデリング</td><td><code>$async$and$array</code>, <code>$sync$and$array</code>, <code>$async$and$plane</code>, <code>$sync$and$plane</code>, <code>$async$nand$array</code>, <code>$sync$nand$array</code>, <code>$async$nand$plane</code>, <code>$sync$nand$plane</code>, <code>$async$or$array</code>, <code>$sync$or$array</code>, <code>$async$or$plane</code>, <code>$sync$or$plane</code>, <code>$async$nor$array</code>, <code>$sync$nor$array</code>, <code>$async$nor$plane</code>, <code>$sync$nor$plane</code></td></tr>
+<tr><td>その他</td><td><code>$system</code></td></tr>
+<tr><td>入出力</td><td><code>$display</code>, <code>$displayb</code>, <code>$displayo</code>, <code>$displayh</code>, <code>$write</code>, <code>$writeb</code>, <code>$writeo</code>, <code>$writeh</code>, <code>$strobe</code>, <code>$strobeb</code>, <code>$strobeo</code>, <code>$strobeh</code>, <code>$monitor</code>, <code>$monitorb</code>, <code>$monitoro</code>, <code>$monitorh</code>, <code>$monitoron</code>, <code>$monitoroff</code>, <code>$fopen</code>, <code>$fclose</code>, <code>$fdisplay</code>, <code>$fdisplayb</code>, <code>$fdisplayo</code>, <code>$fdisplayh</code>, <code>$fwrite</code>, <code>$fwriteb</code>, <code>$fwriteo</code>, <code>$fwriteh</code>, <code>$fstrobe</code>, <code>$fstrobeb</code>, <code>$fstrobeo</code>, <code>$fstrobeh</code>, <code>$fmonitor</code>, <code>$fmonitorb</code>, <code>$fmonitoro</code>, <code>$fmonitorh</code>, <code>$swrite</code>, <code>$swriteb</code>, <code>$swriteo</code>, <code>$swriteh</code>, <code>$sformat</code>, <code>$sformatf</code>, <code>$fgetc</code>, <code>$ungetc</code>, <code>$fgets</code>, <code>$fscanf</code>, <code>$sscanf</code>, <code>$fread</code>, <code>$ftell</code>, <code>$fseek</code>, <code>$rewind</code>, <code>$fflush</code>, <code>$ferror</code>, <code>$feof</code></td></tr>
+<tr><td>ファイルからのメモリ配列データの読み込み</td><td><code>$readmemb</code>, <code>$readmemh</code></td></tr>
+<tr><td>ファイルへのメモリ配列データの書き出し</td><td><code>$writememb</code>, <code>$writememh</code></td></tr>
+<tr><td>コマンドライン入力</td><td><code>$test$plusargs</code>, <code>$value$plusargs</code></td></tr>
+<tr><td>VCD ファイル</td><td><code>$dumpfile</code>, <code>$dumpvars</code>, <code>$dumpoff</code>, <code>$dumpon</code>, <code>$dumpall</code>, <code>$dumplimit</code>, <code>$dumpflush</code>, <code>$dumpports</code>, <code>$dumpportsoff</code>, <code>$dumpportson</code>, <code>$dumpportsall</code>, <code>$dumpportslimit</code>, <code>$dumpportsflush</code></td></tr>
+</tbody>
+</table>
+</div>
 <h2 id="名前付き引数"><a class="header" href="#名前付き引数">名前付き引数</a></h2>
 <p>多くの引数を持つ関数では、名前付き引数による関数呼び出しが便利です。名前付き引数と位置引数を混在させることはできません。</p>
 <pre><code class="language-veryl playground">module ModuleA {
@@ -2102,6 +2180,22 @@ module ModuleA {
 <p>これらのアトリビュートは合成時により積極的な最適化を可能にしますが、期待される条件を満たさない場合に合成結果が不正になる可能性があります。そのためデフォルトではアトリビュートは無視され、以下の設定がある場合のみ出力されます。</p>
 <pre><code class="language-toml">[build]
 emit_cond_type = true
+</code></pre>
+<h2 id="ワイルドカードと範囲"><a class="header" href="#ワイルドカードと範囲">ワイルドカードと範囲</a></h2>
+<p><a href="#case--switch">Case / Switch 式</a>と同様に、値の x/z のビットはワイルドカードとして働き、<code>..=</code> のような範囲も値として使えます。これらを含む <code>case</code> 文は、SystemVerilog では <code>case (...) inside</code> として出力されます。</p>
+<pre><code class="language-veryl playground">module ModuleA {
+    let a: logic&lt;8&gt; = 8'h00;
+    var b: logic&lt;8&gt;;
+
+    always_comb {
+        case a {
+            8'b0000_00xx   : b = 8'd1; // 0 から 3 にマッチ
+            8'b0001_xxxx   : b = 8'd2;
+            8'd100..=8'd200: b = 8'd3;
+            default        : b = 8'd0;
+        }
+    }
+}
 </code></pre>
 <h2 id="左辺でのビット連結"><a class="header" href="#左辺でのビット連結">左辺でのビット連結</a></h2>
 <p>case/switchの左辺でビット連結を使用する場合、文が1つだけであっても <code>{}</code> で囲む必要があります。</p>
@@ -2608,7 +2702,7 @@ module ModuleB {
     );
 }
 </code></pre>
-<h2 id="inline-アトリビュート"><a class="header" href="#inline-アトリビュート"><code>inline</code> アトリビュート</a></h2>
+<h2 id="inline-attribute"><a class="header" href="#inline-attribute"><code>inline</code> アトリビュート</a></h2>
 <p>インターフェース内で宣言された関数に <code>inline</code> アトリビュートを付けると、生成される SystemVerilog では関数呼び出しがその式に置き換えられます。頻繁に実行される箇所での関数呼び出しは SystemVerilog シミュレータでのシミュレーションのボトルネックになることがあります。このアトリビュートはそのような場合に役立ちます。</p>
 <p><code>inline</code> アトリビュートを付けた関数は以下の条件を満たす必要があります。</p>
 <ul>
@@ -2644,6 +2738,44 @@ module ModuleA (
 }
 </code></pre>
 <p>関数の戻り値としての意味を保つため、インライン化された式は、インターフェース用に生成されるパッケージで定義された戻り値の型にキャストされます。</p>
+<h2 id="export-attribute"><a class="header" href="#export-attribute"><code>export</code> アトリビュート</a></h2>
+<p><code>export</code> アトリビュートは、パッケージやインターフェースをユーザ定義コンポーネントから使えるようにします。Veryl はマークされたパッケージとインターフェースの記述を出力し、コンポーネントはそれらを Rust の型としてインポートします（<a href="#types-imported-from-veryl">Veryl からインポートした型</a>を参照）。</p>
+<pre><code class="language-veryl">#[export]
+package BusPkg {
+    enum Mode: logic&lt;2&gt; {
+        Idle = 1,
+        Busy = 2,
+    }
+    struct BusConfig {
+        mode: Mode    ,
+        regs: logic&lt;8&gt;,
+    }
+    const DEFAULT_MODE: Mode = Mode::Busy;
+}
+
+#[export]
+interface BusIf {
+    var valid: logic            ;
+    var cfg  : BusPkg::BusConfig;
+    var ready: logic            ;
+
+    modport master {
+        valid: output,
+        cfg  : output,
+        ready: input ,
+    }
+}
+</code></pre>
+<p><code>export</code> アトリビュートを付けたパッケージやインターフェースは、以下の条件を満たす必要があります：</p>
+<ul>
+<li>そのプロジェクトの <code>Veryl.toml</code> に、記述の出力先となる <code>[[exports]]</code> エントリが宣言されていること。</li>
+<li>型がそれ自身で確定するよう、パラメータやジェネリックパラメータを持たないこと。</li>
+<li><code>export</code> アトリビュートを付けたパッケージ以外のパッケージを参照しないこと。</li>
+<li>型がビットベクタ、enum、パック構造体、およびそれらのパック配列であること。union とアンパック配列はサポートされません。定数は <code>string</code> 型でも構いません。</li>
+<li>enum と定数の各値は最大 128 ビット幅で、enum の値は X や Z を含まないこと。</li>
+<li>modport のメンバーが <code>input</code> または <code>output</code> であること。</li>
+</ul>
+<p>パッケージやインターフェース内の関数は記述されません。</p>
 <h2 id="align-アトリビュート"><a class="header" href="#align-アトリビュート"><code>align</code> アトリビュート</a></h2>
 <p><code>align</code> アトリビュートはフォーマッタの垂直方向の整列を制御することができます。<code>number</code> が <code>align</code> の引数として指定されたとき、全ての数値は整列されます。<code>identifier</code> も使用可能です。</p>
 <pre><code class="language-veryl playground">module ModuleA {
@@ -2681,6 +2813,20 @@ module ModuleA (
 <ul>
 <li><code>skip</code>: <code>veryl fmt</code> はモジュール、インターフェース、パッケージをフォーマットしない</li>
 </ul>
+<h2 id="enum_member_prefix-アトリビュート"><a class="header" href="#enum_member_prefix-アトリビュート"><code>enum_member_prefix</code> アトリビュート</a></h2>
+<p>enum のメンバーは、SystemVerilog では enum 名をプレフィックスとして出力されます（例：<code>State::Idle</code> は <code>State_Idle</code> として出力されます）。<code>enum_member_prefix</code> アトリビュートはこのプレフィックスを変更します。</p>
+<pre><code class="language-veryl playground">module ModuleA {
+    #[enum_member_prefix(ST)]
+    enum State: logic&lt;2&gt; {
+        Idle, // `ST_Idle` として出力される
+        Run,
+        Done,
+    }
+
+    var s: State;
+    assign s = State::Idle;
+}
+</code></pre>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="生成"><a class="header" href="#生成">生成</a></h1>
 <p>宣言や <code>for</code> や <code>if</code> を使って生成することができます。<code>:</code> で示すラベルは生成された複数の宣言を識別するのに必要です。</p>
@@ -3133,7 +3279,7 @@ module ModuleA (
     }
 }
 </code></pre>
-<h2 id="ミックスイン"><a class="header" href="#ミックスイン">ミックスイン</a></h2>
+<h2 id="mixin"><a class="header" href="#mixin">ミックスイン</a></h2>
 <p>インターフェースは <code>mixin</code> 宣言によって、他のインターフェースのメンバを取り込めます。ミックスインされたインターフェースの全メンバ（変数、関数、modport）は、そのインターフェースで直接宣言されたかのように展開されます。これは複数のインターフェースで共通の定義を共有するのに便利です。</p>
 <p>例えばバスプロトコルは、コマンドチャネルとレスポンスチャネルのような独立したチャネルから構成されることがよくあります。各チャネルを別々のインターフェースとして定義してミックスインすることで、それらのチャネルを複数のバスインターフェースで再利用できます。ジェネリックなインターフェースは、<code>mixin</code> 宣言でジェネリック引数を与えることでミックスインできます。</p>
 <pre><code class="language-veryl playground">// Command channel: a master issues read/write commands to a slave
@@ -3349,7 +3495,7 @@ module test_ignored {
     }
 }
 </code></pre>
-<h2 id="ネイティブテスト"><a class="header" href="#ネイティブテスト">ネイティブテスト</a></h2>
+<h2 id="native-test"><a class="header" href="#native-test">ネイティブテスト</a></h2>
 <p>ネイティブテストでは、SystemVerilogの埋め込みや外部フレームワークを使わずに、Verylで直接テストベンチを記述できます。<code>#[test(test_name)]</code> 属性が付けられたモジュール（<code>embed</code> 宣言なし）がネイティブテストとして扱われます。</p>
 <p>以下のテストベンチコンポーネントが利用可能です。</p>
 <ul>
@@ -3358,6 +3504,7 @@ module test_ignored {
 <li><code>$tb::file</code> — 出力ファイルを書き込むためのファイルハンドル</li>
 <li><code>$tb::random</code> — 乱数生成器（値の型をジェネリック引数として指定）</li>
 <li><code>$tb::queue</code> — キュー (要素の型と容量をジェネリック引数として指定)</li>
+<li><code>$tb::runtime_args</code> — <code>veryl test</code> に与えられた実行時引数</li>
 </ul>
 <p>組み込みのコンポーネントに加えて、Rust で記述した検証コンポーネントを <code>$comp</code> 名前空間を通じて使用できます。<a href="#コンポーネントを使う">コンポーネントを使う</a> を参照してください。</p>
 <p>また、以下のシステム関数が <code>initial</code> ブロック内で使用できます。</p>
@@ -3403,10 +3550,12 @@ module test_counter {
 }
 </code></pre>
 <h3 id="テストベンチメソッド"><a class="header" href="#テストベンチメソッド">テストベンチメソッド</a></h3>
-<p><code>clock_gen</code> はクロックサイクルを進める <code>next</code> メソッドを提供します。</p>
+<p><code>clock_gen</code> はクロックサイクルを進める <code>next</code> と <code>start</code> メソッドを提供します：</p>
 <ul>
 <li><code>clk.next()</code> — クロックを1サイクル進める</li>
 <li><code>clk.next(N)</code> — クロックを <code>N</code> サイクル進める</li>
+<li><code>clk.start()</code> — テストが終わるまでクロックを動かし続ける（<a href="#running-the-clock-until-the-test-ends">テストが終わるまでクロックを動かす</a>を参照）</li>
+<li><code>clk.start(N)</code> — <code>clk.start()</code> と同じだが、<code>N</code> サイクルを超えて動くとテストを失敗させる</li>
 </ul>
 <p><code>reset_gen</code> はリセットをアサートする <code>assert</code> メソッドを提供します。</p>
 <ul>
@@ -3447,6 +3596,28 @@ module test_multi_initial {
         clk.next(8);
         $assert(done == 1);
         $finish();
+    }
+}
+</code></pre>
+<h3 id="running-the-clock-until-the-test-ends"><a class="header" href="#running-the-clock-until-the-test-ends">テストが終わるまでクロックを動かす</a></h3>
+<p><code>clk.start()</code> は、結果を検査する<a href="#コンポーネントを使う">コンポーネント</a>のように、固定のサイクル数以外のものでテストの終了が決まる場合に使います。<code>clk.start()</code> はすぐに戻り、クロックはすべての <code>initial</code> ブロックが終了した後も、<code>$finish()</code>、コンポーネントの <code>finish</code> 要求、または失敗が起きるまで動き続けます。<code>clk.start()</code> の後の <code>clk.next(N)</code> は、動いているクロックのエッジを <code>N</code> 回待ちます。<code>clk.start(N)</code> は、終了しないテストへの安全策として、<code>N</code> サイクル以内に終了しなければテストを失敗させます。</p>
+<pre><code class="language-veryl">#[test(test_component_driven)]
+module test_component_driven {
+    inst clk: $tb::clock_gen;
+    inst rst: $tb::reset_gen ( clk );
+
+    var req: logic;
+    var ack: logic;
+
+    inst dut: Peripheral ( clk, rst, req, ack );
+
+    // Requests `finish` once all the checks have passed
+    inst chk: $comp::my_checker ( clk, req, ack );
+
+    initial {
+        clk.start(100000); // fail if `chk` has not requested `finish` within 100000 cycles
+        rst.assert();
+        req = 1;
     }
 }
 </code></pre>
@@ -3655,6 +3826,39 @@ module test_scoreboard {
 }
 </code></pre>
 <p>空のキューを <code>pop_*</code> / <code>front</code> / <code>back</code> で読み出すと、要素の型が 4 値型なら X、2 値型なら 0 が返り、空のキューに対する <code>drop_*</code> は何もしません。満杯のキューに追加した値は破棄されます。いずれの場合もエラーにはなりません。</p>
+<h3 id="runtime-arguments"><a class="header" href="#runtime-arguments">実行時引数</a></h3>
+<p>実行時引数を使うと、シナリオ名や繰り返し回数など、テストを実行するときに選んだ値をテストに与えられます。実行時引数は <code>veryl test</code> の <code>--runtime-arg</code> オプションで与えます：</p>
+<pre><code>veryl test --runtime-arg VERBOSE --runtime-arg ROUNDS=4 --runtime-arg TESTNAME=random_test
+</code></pre>
+<ul>
+<li><code>NAME</code> はフラグを、<code>NAME=VALUE</code> は値を与えます。</li>
+<li>同じ名前が複数回与えられた場合は、最後のものが優先されます。</li>
+<li>コマンドが実行するすべてのテストが同じ引数を受け取ります。</li>
+</ul>
+<p>ネイティブテストでは <code>$tb::runtime_args</code> で読み出します。<code>var</code> で宣言し、そのメソッドは <code>initial</code> と <code>final</code> ブロックの中でのみ呼び出せます：</p>
+<ul>
+<li><code>args.exists(name)</code> — <code>name</code> がフラグまたは値として与えられていれば 1、そうでなければ 0 を返す</li>
+<li><code>args.get_int(name, default)</code> — <code>name</code> の値を整数として返す。<code>name</code> が与えられていなければ <code>default</code> を返す</li>
+<li><code>args.get_string(name, default)</code> — <code>name</code> の値を文字列として返す。<code>name</code> が与えられていなければ <code>default</code> を返す</li>
+</ul>
+<pre><code class="language-veryl playground">#[test(test_runtime_args)]
+module test_runtime_args {
+    var args     : $tb::runtime_args;
+    var rounds   : u32              ;
+    var test_name: string           ;
+
+    initial {
+        rounds    = args.get_int("ROUNDS", 2);
+        test_name = args.get_string("TESTNAME", "basic_test");
+        if args.exists("VERBOSE") == 1 {
+            $display("%s: %0d rounds", test_name, rounds);
+        }
+        $finish();
+    }
+}
+</code></pre>
+<p>整数値は 10 進数、または <code>0x</code> / <code>0b</code> プレフィックス付きで書きます（<code>4</code>、<code>-3</code>、<code>0xdead_beef</code>）。整数でない値や収まらない値はテストを失敗させます。上の <code>test_name</code> のように <code>initial</code> / <code>final</code> ブロックでのみ代入される <code>string</code> 変数はそのテキストを保持でき、<code>==</code> / <code>!=</code> での比較、<code>%s</code> での表示、コンポーネントのメソッドや <code>$tb::file</code> への受け渡しができます。</p>
+<p>コンポーネントも同じ引数を読み出せます（<a href="#コンポーネントを書く">コンポーネントの作成</a>を参照）。<code>veryl test</code> が SystemVerilog シミュレータを実行する場合、引数は plusarg（<code>+NAME</code> / <code>+NAME=VALUE</code>）として渡されます。</p>
 <h2 id="systemverilogテスト"><a class="header" href="#systemverilogテスト">SystemVerilogテスト</a></h2>
 <p>SystemVerilog テストは <code>inline</code> 指定子で記述することができます。ブロックのトップレベルモジュールはテスト名と同じでなければなりません。</p>
 <p><code>$info</code>、<code>$warning</code>、<code>$error</code>、<code>$fatal</code> システム関数によるメッセージは Veryl コンパイラにより実行ログとして表示されます。<code>$error</code> と <code>$fatal</code> の呼び出しはテストの失敗として扱われます。</p>
@@ -3773,6 +3977,8 @@ module test_method_call {
 </code></pre>
 <p>式の位置での呼び出しは、それを含む文の直前に、独立したゼロ時間のステップとして実行されます。メソッドの引数は位置指定で、名前付き引数はサポートされません。</p>
 <p>メソッドは <code>var</code> 形式に限りません。<code>inst</code> したコンポーネントもゼロ時間の呼び出しを受け付けます（例: <code>iss.load("test.elf");</code>）。</p>
+<p>メソッド呼び出しは <code>initial</code> ブロックと <code>final</code> ブロックでのみ使用できます。</p>
+<p>メソッドによっては、値の代わりにクロック・リセット・変数・modport への参照を受け取り、コンポーネントが扱う信号を指定します（例：<code>rsp.attach(bus.responder);</code>）。式や選択を付けず、変数や modport そのものを渡してください。コンポーネントはそれを接続されたポートと同じように使います。すべてのクロックをこの方法で受け取るコンポーネントは、クロックを接続せずにインスタンス化します（<code>inst cnt: $comp::edge_counter;</code>）。詳細は<a href="#reference-arguments">参照引数</a>を参照してください。</p>
 <h2 id="乱数シード"><a class="header" href="#乱数シード">乱数シード</a></h2>
 <p>乱数を用いるコンポーネントは、インスタンスごとに決定的なシードから乱数を導出するため、実行はそのベースシードから再現できます。既定では <code>veryl test</code> は実行ごとに新しいランダムなベースシードを引き、それを表示します（<code>Test seed: ...</code>）。実行を再現するには、その値を <code>--seed</code> で渡すか、<code>[test]</code> セクションの <code>seed</code> フィールドで固定します。</p>
 <pre><code class="language-toml">[test]
@@ -3836,20 +4042,20 @@ impl ReqAckChecker {
 veryl_component_export!("my_checker" =&gt; ReqAckChecker);</code></pre>
 <p><code>#[derive(Component)]</code> は構造体のフィールドを次のように分類します。</p>
 <ul>
-<li><code>InputPort</code> / <code>OutputPort</code> 型のフィールドはデータポートになります。その幅は接続された信号の幅に従います。幅に制約を課すコンポーネントは <code>on_build</code> の中で <code>port.width()</code> を使って自分で検査します。ポート名は既定でフィールド名になり、<code>#[port(name = "...")]</code> で上書きできます。</li>
-<li><code>ClockPort</code> / <code>ResetPort</code> 型のフィールドはクロック・リセットポートになります（常に 1 ビット）。これらは <code>clock</code>/<code>reset</code> 型の式で接続されなければならず、<code>on_clock</code>/<code>on_reset</code> フックを発火させるのはこれらのポートだけです。</li>
+<li><code>InputPort</code> / <code>OutputPort</code> 型のフィールドはデータポートになります。その幅は接続された変数の幅に従います。幅に制約を課すコンポーネントは <code>on_build</code> の中で <code>port.width()</code> を使って自分で検査します。ポート名は既定でフィールド名になり、<code>#[port(name = "...")]</code> で上書きできます。</li>
+<li><code>ClockPort</code> / <code>ResetPort</code> 型のフィールドはクロック・リセットポートになります（常に 1 ビット）。これらは <code>clock</code>/<code>reset</code> 型の式で接続されなければならず、<code>on_clock</code>/<code>on_reset</code> フックを発火させるのはこれらのポートだけです — ただし、メソッドに<a href="#reference-arguments">参照</a>として渡されたクロックやリセットもフックを発火させます。</li>
 <li><code>#[param]</code> が付いたフィールドはエラボレーション時のパラメータになります。サポートされる型は整数、<code>bool</code>、<code>String</code>、<code>Value</code> で、これらの <code>Option</code> にするとパラメータは省略可能になります。<code>#[param(name = "LIMIT")]</code> は Veryl 側の名前を上書きします。</li>
 <li>その他のフィールドは通常の状態変数で、<code>Default</code> で初期化されます。</li>
 </ul>
 <p>宣言されたすべてのポートはインスタンス化箇所で接続されている必要があり、接続漏れは解析時エラーになります。</p>
-<p><code>ClockPort</code> フィールドを持つコンポーネントは <code>clocked</code> コンポーネントで、<code>inst</code> でインスタンス化します。<code>method_only</code> コンポーネントは <code>var</code> で宣言します。任意の <code>#[component(kind = ...)]</code> 属性は種別を明示し、フィールドと一致していなければなりません。<code>ClockPort</code> フィールドのない <code>clocked</code> 宣言や、<code>method_only</code> コンポーネントのクロック／リセットポートはコンパイルエラーです。構造体・ポート・パラメータ・メソッドに付けた doc コメントは、<code>veryl doc</code> とエディタのホバーに表示されます。</p>
+<p><code>ClockPort</code> フィールドを持つコンポーネントは <code>clocked</code> コンポーネントで、<code>inst</code> でインスタンス化します。<code>method_only</code> コンポーネントは <code>var</code> で宣言します。省略可能な <code>#[component(kind = ...)]</code> アトリビュートは形態を明示するもので、フィールドと一致しなければなりません。<code>method_only</code> コンポーネントにクロック・リセットポートがあるとコンパイルエラーになります。<code>clocked</code> コンポーネントは、代わりに<a href="#reference-arguments">参照引数</a>ですべてのクロックを受け取ることもできます。構造体・ポート・パラメータ・メソッドのドキュメントコメントは <code>veryl doc</code> やエディタのホバーに表示されます。</p>
 <p><code>#[component_impl]</code> は、予約された関数名 <code>on_build</code>、<code>on_init</code>、<code>on_reset</code>、<code>on_clock</code>、<code>on_finish</code> をシミュレーションのフックに、それ以外のすべての関数をテストベンチメソッドにします。</p>
 <p><code>veryl_component_export!</code> はコンポーネント名を付けて型をエクスポートします。このマクロはライブラリの ABI エントリポイントを生成するため、呼び出すのは crate ごとに 1 回だけです（struct ごとではありません）。複数の型をエクスポートするライブラリは、その 1 回の呼び出しにすべてを列挙します。</p>
 <pre><code class="language-rust noplayground">veryl_component_export!(
     "rv_iss"  =&gt; RvIss,
     "monitor" =&gt; Monitor,
 );</code></pre>
-<h2 id="インターフェースポート"><a class="header" href="#インターフェースポート">インターフェースポート</a></h2>
+<h2 id="interface-ports"><a class="header" href="#interface-ports">インターフェースポート</a></h2>
 <p>インターフェースの modport 全体を接続するには、そのポート群を <code>VerylInterface</code> を derive した struct として一度だけ宣言し、コンポーネントに <code>#[interface]</code> フィールドとして埋め込みます。</p>
 <pre><code class="language-rust noplayground">#[derive(VerylInterface)]
 #[interface(path = "$std::axi4_if", modport = "monitor")]
@@ -3870,6 +4076,139 @@ pub struct AxiChecker {
 <p>この struct はインターフェース（<code>path</code>）とその modport の1つ（<code>modport</code>）を指定し、各フィールドは同名のインターフェースメンバに束縛されて、コンポーネントからは階層的に読めます（<code>self.axi.awvalid</code>）。名前が Rust の予約語であるメンバは raw identifier（<code>r#in: InputPort</code>）と書きます。</p>
 <p>各 <code>#[interface]</code> フィールドはコンポーネントの 1 つのインターフェースポートになり、その名前はフィールド名——テストベンチが接続する名前——です（<code>axi: bus.monitor</code>）。複数宣言することもできます（例えば上流の <code>slave</code> と下流の <code>master</code> を持つブリッジや、同じ struct を 2 回埋め込むデュアルバスのモニタ <code>axi0</code>, <code>axi1</code>）。クロック・リセット・通常のポートとも共存できます。</p>
 <p>struct が宣言したメンバはすべて、接続されたインターフェースに存在しなければなりません（欠けていれば解析時エラー）。一方で、コンポーネントが観測するメンバだけを宣言するのは問題ありません。</p>
+<h2 id="types-imported-from-veryl"><a class="header" href="#types-imported-from-veryl">Veryl からインポートした型</a></h2>
+<p>コンポーネントは、設定などの構造化された値を受け取ったり、バス全体を駆動・観測したりすることがよくあります。これらの型を二重に定義する代わりに、<a href="#export-attribute"><code>#[export]</code></a> を付けたパッケージやインターフェースとして Veryl で一度だけ定義し、<code>import!</code> でコンポーネントにインポートします：</p>
+<pre><code class="language-veryl">#[export]
+package bus_pkg {
+    enum Mode: logic&lt;2&gt; {
+        Idle = 1,
+        Busy = 2,
+    }
+    struct BusConfig {
+        mode : Mode           ,
+        regs : logic&lt;8&gt;       ,
+        delta: signed logic&lt;4&gt;,
+    }
+    const DEFAULT_MODE: Mode = Mode::Busy;
+}
+
+#[export]
+interface bus_if {
+    var valid: logic   ;
+    var data : logic&lt;8&gt;;
+    var ready: logic   ;
+
+    modport master {
+        valid: output,
+        data : output,
+        ready: input ,
+    }
+}
+</code></pre>
+<pre><code class="language-rust noplayground">use veryl_component::*;
+
+// それぞれ、この行を書いた場所に、その名前の公開モジュールとしてインポートされる
+import!(bus_pkg);
+import!(bus_if);</code></pre>
+<p>他のパッケージの型を参照するパッケージやインターフェースは、そのパッケージがインポートされたモジュールを <code>use(...)</code> で指定し、それを通じて参照します：</p>
+<pre><code class="language-rust noplayground">import!(regblock_pkg, use(bus_pkg = vip_bus::bus_pkg));</code></pre>
+<p>各パッケージはそれを所有するクレートで一度だけインポートし、そこから使ってください。二度インポートすると別々の Rust の型になります。</p>
+<p><code>import!</code> は <code>veryl.types.json</code> を読み込みます。これは、<code>Veryl.toml</code> の <code>[[exports]]</code> で宣言された各 cargo パッケージの <code>Cargo.toml</code> の隣に Veryl が書き出すものです。コンポーネントが使うライブラリも含め、<code>import!</code> を使うパッケージはすべてここで宣言してください：</p>
+<pre><code class="language-toml">[[exports]]
+path = "my_checker"
+</code></pre>
+<ul>
+<li><code>path</code> — cargo パッケージへのパス。<code>Veryl.toml</code> を含むディレクトリからの相対パスで、ディレクトリでないパスはエラーになる</li>
+</ul>
+<p><a href="#committing-the-interface-manifest">インターフェースマニフェスト</a>と同様に、<code>veryl.types.json</code> もソースと一緒にコミットしてください。</p>
+<h3 id="型の対応"><a class="header" href="#型の対応">型の対応</a></h3>
+<p>パッケージとインターフェースの型は、構造体のフィールドや modport のメンバーとして、以下のように Rust の型に対応します：</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Veryl</th><th>Rust</th></tr>
+</thead>
+<tbody>
+<tr><td><code>logic&lt;1&gt;</code> / <code>bit</code></td><td><code>bool</code></td></tr>
+<tr><td><code>logic&lt;N&gt;</code> (N ≤ 128)</td><td><code>u8</code>、<code>u16</code>、<code>u32</code>、<code>u64</code>、<code>u128</code> のうち、それを保持できる最小のもの</td></tr>
+<tr><td><code>logic&lt;N&gt;</code> (N &gt; 128)</td><td><code>BigUint</code></td></tr>
+<tr><td><code>signed logic&lt;N&gt;</code></td><td><code>i8</code> .. <code>i128</code> のうち、それを保持できる最小のもの、または <code>BigInt</code></td></tr>
+<tr><td>パック配列（<code>logic&lt;4, 8&gt;</code>、<code>Mode&lt;3&gt;</code>）</td><td><code>[T; N]</code>。Veryl と同じようにインデックスし、<code>x[0]</code> が最下位の要素</td></tr>
+<tr><td>エクスポートされたパッケージの enum または構造体</td><td>そのパッケージからインポートされた型</td></tr>
+</tbody>
+</table>
+</div>
+<p>名前は Rust の規約に従います。モジュールとフィールドは <code>snake_case</code>、型と enum のバリアントは <code>UpperCamelCase</code>、定数は <code>SCREAMING_SNAKE_CASE</code> です。Rust のキーワードと同じ名前は raw identifier で書かれます。</p>
+<p>値は <code>Packed</code> トレイトを通じて変換されます。<code>Packed::from_value</code> と <code>Packed::to_value</code> でも変換できます。X と Z のビットは 0 として読まれます。</p>
+<h3 id="パッケージ-2"><a class="header" href="#パッケージ-2">パッケージ</a></h3>
+<p>パッケージは以下のようにインポートされます：</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Veryl</th><th>Rust</th></tr>
+</thead>
+<tbody>
+<tr><td>enum</td><td><code>#[repr(uN)]</code> を付けた enum。バリアントは Veryl の値を持つ</td></tr>
+<tr><td>構造体</td><td>公開フィールドを持つ構造体。最初のフィールドが最上位</td></tr>
+<tr><td><code>type</code> / <code>const X: type</code></td><td>型エイリアス</td></tr>
+<tr><td><code>const</code></td><td>評価済みの値を持つ定数（<code>string</code> 定数は <code>&amp;'static str</code>）</td></tr>
+</tbody>
+</table>
+</div>
+<p>テストベンチメソッドは enum や構造体を直接受け取れます。テストモジュールが渡した値はそれに展開されます：</p>
+<pre><code class="language-rust noplayground">#[component_impl]
+impl BusVip {
+    fn set_config(&amp;mut self, _ctx: &amp;mut SimCtx, cfg: bus_pkg::BusConfig) -&gt; Result&lt;()&gt; {
+        self.config = cfg;
+        Ok(())
+    }
+}</code></pre>
+<pre><code class="language-veryl">#[test(test_bus_config)]
+module test_bus_config {
+    var vip: $comp::bus_vip    ;
+    var cfg: bus_pkg::BusConfig;
+
+    assign cfg.mode  = bus_pkg::Mode::Busy;
+    assign cfg.regs  = 8;
+    assign cfg.delta = 4'he;
+
+    initial {
+        vip.set_config(cfg);
+    }
+}
+</code></pre>
+<h3 id="インターフェース-2"><a class="header" href="#インターフェース-2">インターフェース</a></h3>
+<p>インターフェースは、modport ごとに 1 つの構造体を持つモジュールとしてインポートされます（<code>master</code> は <code>Master</code>）。フィールドは、クロックとリセットを除く modport のメンバーの値です。この構造体は <code>Modport</code> を実装します：</p>
+<ul>
+<li><code>Modport::bind(&amp;modport_ref)</code> — <a href="#reference-arguments">参照</a>として渡された modport にメンバーを束縛する（<code>drv.set_bus(bus.master)</code>）</li>
+<li><code>load(ctx)</code> — すべての入力をそれぞれのフィールドに読み込む</li>
+<li><code>store(ctx)</code> — 最後に駆動してからフィールドが変化した出力をすべて駆動する</li>
+</ul>
+<pre><code class="language-rust noplayground">#[component_impl]
+impl BusDriver {
+    fn set_bus(&amp;mut self, _ctx: &amp;mut SimCtx, bus: ModportRef) -&gt; Result&lt;()&gt; {
+        self.bus = Some(bus_if::Master::bind(&amp;bus)?);
+        Ok(())
+    }
+
+    fn on_clock(&amp;mut self, ctx: &amp;mut SimCtx) -&gt; Result&lt;()&gt; {
+        if let Some(bus) = self.bus.as_mut() {
+            bus.load(ctx)?;
+            bus.valid = !bus.ready;
+            bus.data = 0x5a;
+            bus.store(ctx);
+        }
+        Ok(())
+    }
+}</code></pre>
+<p>同じ構造体は <code>#[modport]</code> を使って手で書くこともでき、各フィールドに <code>#[input]</code> または <code>#[output]</code> を付けます：</p>
+<pre><code class="language-rust noplayground">#[modport]
+struct BusMonitor {
+    #[input]
+    valid: bool,
+    #[input(name = "data")]
+    payload: u8,
+}</code></pre>
 <h2 id="名前の対応"><a class="header" href="#名前の対応">名前の対応</a></h2>
 <p>コンポーネントの周辺にはいくつもの名前が登場しますが、契約に含まれるのは 1 つだけです。</p>
 <div class="table-wrapper">
@@ -3900,8 +4239,8 @@ path = "my_checker"
 <ul>
 <li><code>on_build</code> — ポートとパラメータの解決後、インスタンスごとに1回呼ばれる</li>
 <li><code>on_init</code> — <code>initial</code> ブロックの実行前、時刻0に1回呼ばれる。出力への書き込みは初期値になる</li>
-<li><code>on_reset</code> — 接続された <code>ResetPort</code> のリセットアサート時に呼ばれる</li>
-<li><code>on_clock</code> — 接続された <code>ClockPort</code> の各エッジで呼ばれる</li>
+<li><code>on_reset</code> — 接続された <code>ResetPort</code>、または<a href="#reference-arguments">参照</a>として渡されたリセットのリセット時に呼ばれる</li>
+<li><code>on_clock</code> — 接続された <code>ClockPort</code>、または<a href="#reference-arguments">参照</a>として渡されたクロックの各エッジで呼ばれる</li>
 <li><code>on_finish</code> — テスト終了時（正常終了または <code>finish</code>/<code>fail</code> 経由）に呼ばれる</li>
 </ul>
 <p><code>SimCtx</code> は、フックとメソッドの中で利用できるホストのサービスを提供します。</p>
@@ -3910,14 +4249,22 @@ path = "my_checker"
 <li><code>ctx.fail(msg)</code> / <code>ctx.finish()</code> — テストを失敗としてマークする / 現在のサイクル終了時の正常終了を要求する</li>
 <li><code>ctx.log(msg)</code> — テストの出力にメッセージを書き出します</li>
 <li><code>ctx.cycle()</code> / <code>ctx.time()</code> / <code>ctx.clock()</code> — サイクル数、シミュレーション時刻、起動したクロックポート</li>
-<li><code>ctx.fired(port)</code> — 指定した <code>ClockPort</code> が今回のフックを発火させたかどうか。複数のクロックに接続されたコンポーネント向け</li>
+<li><code>ctx.fired(port)</code> — 指定した <code>ClockPort</code> または <code>ResetPort</code> が今回のフックを発火させたかどうか。複数のクロックやリセットに接続されたコンポーネント向け</li>
 <li><code>ctx.open(path)</code> / <code>ctx.create(path)</code> / <code>ctx.append(path)</code> — ファイル I/O。返されるハンドルは <code>std::io::Read</code>/<code>Write</code>/<code>Seek</code> を実装しているので、<code>BufReader</code> や <code>writeln!</code> などがそのまま使えます</li>
 <li><code>ctx.trace(var, value)</code> — 波形トレース変数を更新する</li>
 <li><code>ctx.is_4state()</code> — シミュレーションが4値（X/Z）を扱うかどうか</li>
 </ul>
 <p>シミュレーションは既定で2値です。<code>veryl test --4state</code>（または <code>[test].four_state = true</code>）で4値になります。4値実行ではポート値が X/Z マスクを持ち、<code>value.has_x()</code>・<code>value.has_z()</code>・<code>value.unknown_at(bit)</code> で検査でき、出力書き込みもマスクを駆動します。X/Z チェックは <code>ctx.is_4state()</code> でガードしてください（2値実行では観測すべき X/Z がありません）。メソッドの引数と戻り値は常に2値です。</p>
-<p><code>BuildCtx</code>（<code>on_build</code> で利用可能）は追加で <code>ctx.param(name)</code>、<code>ctx.input(name)</code>、<code>ctx.output(name)</code>、<code>ctx.clock(name)</code>、<code>ctx.reset(name)</code>、<code>ctx.seed()</code>、および波形ダンプ用にコンポーネント内部の信号を登録する <code>ctx.trace_var(name, width)</code> を提供します。</p>
+<p><code>BuildCtx</code>（<code>on_build</code> で利用可能）は追加で <code>ctx.param(name)</code>、<code>ctx.input(name)</code>、<code>ctx.output(name)</code>、<code>ctx.clock(name)</code>、<code>ctx.reset(name)</code>、<code>ctx.seed()</code>、および波形ダンプ用にコンポーネント内部の変数を登録する <code>ctx.trace_var(name, width)</code> を提供します。</p>
 <p><code>ctx.seed()</code> は、ベースとなるテストシードとインスタンスパスから計算される、インスタンスごとに決定的なシードを返します。乱数を用いるコンポーネントは、そのすべての乱数をこの値から導出してください。そうすれば、ベースシードを固定することで実行を正確に再現できます。ベースシードは既定で実行ごとにランダムで（<code>veryl test</code> が表示し、<code>--seed</code> で再現可能）、<code>[test]</code> セクションの <code>seed</code> フィールドで固定できます。</p>
+<p>どちらのコンテキストも、<code>veryl test</code> に与えられた<a href="#runtime-arguments">実行時引数</a>を読み出せます：</p>
+<ul>
+<li><code>ctx.runtime_arg_exists(name)</code> — <code>name</code> が与えられたかどうか</li>
+<li><code>ctx.runtime_arg_value::&lt;T&gt;(name)</code> — <code>name</code> の値を <code>T</code>（<code>String</code> または整数型）として読み出す。<code>name</code> が与えられていなければ <code>None</code></li>
+<li><code>ctx.runtime_arg(name)</code> / <code>ctx.runtime_args()</code> — <code>name</code> の生の値 / 与えられたすべての引数</li>
+</ul>
+<pre><code class="language-rust noplayground">let test: String = ctx.runtime_arg_value("TESTNAME")?.unwrap_or("basic_test".into());
+let rounds: u32 = ctx.runtime_arg_value("ROUNDS")?.unwrap_or(2);</code></pre>
 <p><code>ctx</code> のファイル I/O は可搬な手段です。<code>std::fs</code> を直接使うコンポーネントは native ライブラリとしてのみ動作し、ビルド済み wasm バイナリでは動作しません。</p>
 <h2 id="テストベンチメソッド-1"><a class="header" href="#テストベンチメソッド-1">テストベンチメソッド</a></h2>
 <p><code>#[component_impl]</code> ブロック内のフック以外の関数は、テストベンチから呼び出せるゼロ時間のメソッドになります。メソッドは <code>&amp;mut self, ctx: &amp;mut SimCtx</code> に続けて引数を取り、<code>Result&lt;T&gt;</code> を返します。</p>
@@ -3945,7 +4292,20 @@ impl Golden {
         Ok(())
     }
 }</code></pre>
-<p>サポートされる引数の型は <code>&amp;str</code>、<code>String</code>、整数、<code>bool</code>、<code>Value</code> で、サポートされる戻り値の型は <code>()</code>、整数、<code>bool</code>、<code>Value</code> です。</p>
+<p>サポートされる引数の型は以下の通りです：</p>
+<ul>
+<li><code>&amp;str</code> と <code>String</code></li>
+<li>整数と <code>bool</code></li>
+<li><code>Value</code></li>
+<li><a href="#reference-arguments">参照</a>型 <code>ClockPort</code>、<code>ResetPort</code>、<code>InputPort</code>、<code>OutputPort</code>、<code>ModportRef</code></li>
+<li><a href="#types-imported-from-veryl">Veryl からインポートした型</a>など、<code>Packed</code> を実装したその他の型</li>
+</ul>
+<p>サポートされる戻り値の型は以下の通りです：</p>
+<ul>
+<li><code>()</code></li>
+<li>整数と <code>bool</code></li>
+<li><code>Value</code></li>
+</ul>
 <p><code>Value</code> <strong>引数</strong>は呼び出し側の式の幅をそのまま持つため、宣言は不要です。<code>Value</code> <strong>返却値</strong>は <code>#[ret_width(...)]</code> で幅を宣言しなければなりません（整数の返却型は幅が自明です）。<code>#[ret_width(...)]</code> に指定する式には、整数・パラメータ名・インターフェースポートで修飾したインターフェース定数（<code>axi.DATA_WIDTH_BYTES</code>）・それらの算術式が使えます:</p>
 <pre><code class="language-rust noplayground">#[derive(Component)]
 #[component(kind = method_only)]
@@ -3980,6 +4340,106 @@ fn pop_read(&amp;mut self, _ctx: &amp;mut SimCtx) -&gt; Result&lt;Value&gt; {
 <li><code>as_slice()</code> — 全ビットを下位ワードから順に並べた64ビットワード列。64ビットより広い値の読み出しに使用します</li>
 <li><code>mask_xz()</code> — <code>as_slice()</code> と同じワード配置の X/Z マスク。<code>has_x()</code>、<code>has_z()</code>、<code>has_unknown()</code> でマスクを判定できます</li>
 </ul>
+<h2 id="reference-arguments"><a class="header" href="#reference-arguments">参照引数</a></h2>
+<p>メソッドは値の代わりにクロック・リセット・信号・modport への参照を受け取ることができ、コンポーネントが扱う信号をテストベンチが決められます — UVM エージェントに渡す virtual interface のようなものです。コンポーネントは参照を保持し、以降のフックで接続されたポートとまったく同じように使います。</p>
+<pre><code class="language-rust noplayground">#[derive(Component)]
+#[component(kind = clocked)]
+pub struct Responder {
+    clk: ClockPort,
+    bus: Option&lt;ModportRef&gt;,
+    count: Option&lt;OutputPort&gt;,
+    requests: u64,
+}
+
+#[component_impl]
+impl Responder {
+    /// 指定された modport のリクエストに応答します。
+    fn attach(&amp;mut self, _ctx: &amp;mut SimCtx, bus: ModportRef) -&gt; Result&lt;()&gt; {
+        self.bus = Some(bus);
+        Ok(())
+    }
+
+    /// 指定された変数にリクエスト数を数えます。
+    fn count_into(&amp;mut self, _ctx: &amp;mut SimCtx, count: OutputPort) -&gt; Result&lt;()&gt; {
+        self.count = Some(count);
+        Ok(())
+    }
+
+    fn on_clock(&amp;mut self, ctx: &amp;mut SimCtx) -&gt; Result&lt;()&gt; {
+        if let Some(bus) = &amp;self.bus {
+            let req = ctx.read_u64(bus.input("req")?);
+            ctx.write_u64(bus.output("ack")?, req);
+            self.requests += req;
+        }
+        if let Some(count) = self.count {
+            ctx.write_u64(count, self.requests);
+        }
+        Ok(())
+    }
+}</code></pre>
+<pre><code class="language-veryl">#[test(test_responder)]
+module test_responder {
+    inst clk: $tb::clock_gen;
+    inst bus: ReqAckIf;
+    var  cnt: logic&lt;8&gt;;
+
+    inst dut: Requester ( clk, bus: bus.requester );
+    inst rsp: $comp::responder ( clk );
+
+    initial {
+        rsp.attach(bus.responder);
+        rsp.count_into(cnt);
+        clk.next(16);
+        $finish();
+    }
+}
+</code></pre>
+<p>引数の型によって、渡せるものが決まります：</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>引数の型</th><th>テストベンチから渡すもの</th><th>コンポーネント</th></tr>
+</thead>
+<tbody>
+<tr><td><code>ClockPort</code></td><td>テストモジュールのクロック（<code>clk</code>。<code>clock_posedge</code> と <code>clock_negedge</code> も可）</td><td>アクティブエッジで <code>on_clock</code> を実行する</td></tr>
+<tr><td><code>ResetPort</code></td><td>テストモジュールのリセット（<code>rst</code>）</td><td>そのイベントで <code>on_reset</code> を実行する</td></tr>
+<tr><td><code>InputPort</code></td><td>変数（<code>x</code>、<code>dut.u_sub.x</code>）</td><td>読み出す</td></tr>
+<tr><td><code>OutputPort</code></td><td>テストモジュールの変数（<code>y</code>）</td><td>駆動する</td></tr>
+<tr><td><code>ModportRef</code></td><td>テストモジュール内のインターフェースインスタンスの modport（<code>bus.responder</code>）。インターフェースの種類は問わない</td><td><code>input</code> メンバーを読み出し、<code>output</code> メンバーを駆動する。<code>input</code> のクロックとリセットは <code>on_clock</code> と <code>on_reset</code> を発火させる</td></tr>
+</tbody>
+</table>
+</div>
+<p>参照は変数を直接指定します。式や選択（<code>x + 1</code>、<code>x[0]</code>）は解析時エラーになり、子インスタンス内への <code>ClockPort</code>、<code>ResetPort</code>、<code>OutputPort</code> の参照も同様です。</p>
+<p>ポート接続と同様に、変数は任意の数の参照から読み出せますが、駆動できるのは 1 つの参照からだけです。出力として渡した変数が設計や他のコンポーネントからも駆動されていると、ロード時にテストが失敗します。</p>
+<p>参照として渡したクロックやリセットは、接続されたポートと同じように呼び出し以降 <code>on_clock</code> や <code>on_reset</code> を発火させます。modport の <code>input</code> のクロックとリセットも同様です。どれがフックを発火させたかは <code>ctx.fired(port)</code> で分かります。このようにすべてのクロックを受け取るコンポーネントは、クロックポートを持たず、<code>kind = clocked</code> を宣言し、クロックを接続せずにインスタンス化します：</p>
+<pre><code class="language-rust noplayground">#[derive(Component)]
+#[component(kind = clocked)]
+pub struct EdgeCounter {
+    watched: Vec&lt;(ClockPort, OutputPort, u64)&gt;,
+}
+
+#[component_impl]
+impl EdgeCounter {
+    /// `clk` のエッジ数を `count` に数えます。
+    fn watch(&amp;mut self, _ctx: &amp;mut SimCtx, clk: ClockPort, count: OutputPort) -&gt; Result&lt;()&gt; {
+        self.watched.push((clk, count, 0));
+        Ok(())
+    }
+
+    fn on_clock(&amp;mut self, ctx: &amp;mut SimCtx) -&gt; Result&lt;()&gt; {
+        for (clk, count, n) in &amp;mut self.watched {
+            if ctx.fired(*clk) {
+                *n += 1;
+                ctx.write_u64(*count, *n);
+            }
+        }
+        Ok(())
+    }
+}</code></pre>
+<p><code>ModportRef</code> のメンバーは、modport が与える方向に応じて <code>input(name)</code>、<code>output(name)</code>、<code>clock(name)</code>、<code>reset(name)</code> で取り出します。<code>ctx.port_info(port)</code> は、ポートの背後にある変数の幅 <code>width()</code>、パック次元 <code>dims()</code>（外側から順）、階層パス <code>path()</code> を返します。</p>
+<p>ポートのビット範囲は <code>ctx.read_bits(port, range)</code> / <code>ctx.write_bits(port, range, value)</code> で読み書きします。<code>range</code> は <code>BitRange { lsb, width }</code> です。<code>info.elem(&amp;[...])</code> はパック配列の要素の範囲を返します。要素は SystemVerilog と同じように配置されます（<code>logic&lt;4, 8&gt;</code> の <code>[2]</code> はビット <code>[23:16]</code>）：</p>
+<pre><code class="language-rust noplayground">let info = ctx.port_info(port)?;
+let elem = ctx.read_bits(port, info.elem(&amp;[2])?)?;</code></pre>
 <h2 id="mocksim-によるユニットテスト"><a class="header" href="#mocksim-によるユニットテスト">MockSim によるユニットテスト</a></h2>
 <p><code>veryl_component::testing</code> モジュールは、シミュレータホストのインプロセスな代替である <code>MockSim</code> を提供します。<code>MockSim</code> は同じ <code>SimCtx</code>/<code>BuildCtx</code> API を通じてコンポーネントを駆動するため、Veryl のシミュレータなしに、通常の <code>cargo test</code> でコンポーネントをユニットテストできます。</p>
 <pre><code class="language-rust noplayground">#[cfg(test)]
@@ -4002,8 +4462,17 @@ mod tests {
         assert!(sim.failed());
     }
 }</code></pre>
-<p><code>MockSim</code> はビルダーメソッドでパラメータとポートを宣言し、<code>build</code> でコンポーネントを構築し、<code>set</code> で入力を、<code>clock</code>/<code>reset</code>/<code>init</code>/<code>finish</code> でフックを駆動し、<code>call</code> でメソッドを呼び出し、<code>get</code>、<code>failed</code>、<code>failures</code>、<code>logs</code>、<code>finish_requested</code> を通じて結果を公開します。</p>
-<h2 id="インターフェースマニフェストをコミットする"><a class="header" href="#インターフェースマニフェストをコミットする">インターフェースマニフェストをコミットする</a></h2>
+<p><code>MockSim</code> は以下を提供します：</p>
+<ul>
+<li>パラメータ・ポート・実行時引数を宣言するビルダーメソッド（<code>runtime_flag(name)</code> / <code>runtime_arg(name, value)</code>）</li>
+<li>コンポーネントを構築する <code>build</code></li>
+<li>入力を駆動する <code>set</code></li>
+<li>フックを呼び出す <code>clock</code>、<code>reset</code>、<code>init</code>、<code>finish</code></li>
+<li>メソッドを呼び出す <code>call</code></li>
+<li>結果を公開する <code>get</code>、<code>failed</code>、<code>failures</code>、<code>logs</code>、<code>finish_requested</code></li>
+</ul>
+<p><a href="#reference-arguments">参照引数</a>は <code>clock_ref</code>、<code>reset_ref</code>、<code>signal_ref</code>、<code>modport_ref</code> で作成し、<code>call_with_refs</code> で渡します。参照したクロックやリセットは、<code>set_fired_clock</code> の後に <code>clock</code> や <code>reset</code> を呼んで発火させます。</p>
+<h2 id="committing-the-interface-manifest"><a class="header" href="#committing-the-interface-manifest">インターフェースマニフェストをコミットする</a></h2>
 <p>テストベンチの型検査には、コンポーネントの<strong>インターフェース</strong>（ポート・パラメータ・メソッド）が必要で、その動作は必要ありません。<code>veryl publish</code> はそのインターフェースを、コンポーネントの <code>Cargo.toml</code> と同じ場所にある <code>veryl.manifest.json</code> ファイルに記録し、コンポーネントのソースが変わると再生成します。ソースと一緒にコミットしてください。</p>
 <p>マニフェストをコミットしておくと、利用者はコンポーネントをビルドせずに <code>$comp::&lt;name&gt;</code> の使用箇所を解析できます。特に Rust ツールチェインを持たない利用者にとっては、native コンポーネントの場合これが唯一のインターフェース源になります（ビルド済み wasm バイナリは同じインターフェースを埋め込んでいます）。</p>
 <h2 id="ビルド済み-wasm-を-publish-する"><a class="header" href="#ビルド済み-wasm-を-publish-する">ビルド済み wasm を publish する</a></h2>
@@ -4044,7 +4513,9 @@ component_backend = "wasm"  # または "native"
 <ul>
 <li>メソッドの引数と戻り値は2値で、X/Z は失われます（ポート値は4値実行では X/Z を運びます）。</li>
 <li>メソッドの戻り値は ABI により512ビットに制限されます。</li>
+<li>Veryl からインポートした型はまだメソッドの戻り値の型にできません。<code>#[ret_width(...)]</code> を付けて <code>Value</code> として返してください（<code>Ok(x.into())</code>）。</li>
 <li>インスタンス配列、およびコンポーネントポートへの unpacked 配列の接続はサポートされません。</li>
+<li>参照引数では、アンパック配列や、子インスタンス内のクロック・リセット・駆動する変数・modport は指定できません。</li>
 </ul>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="ジェネリクス"><a class="header" href="#ジェネリクス">ジェネリクス</a></h1>
@@ -4465,9 +4936,9 @@ module top {
     assign o_dat = i_dat;
 }
 </code></pre>
-<p><code>'_</code> は暗黙のクロックドメインを表す特別なクロックドメインです。これは複数のクロックが同じ暗黙のクロックドメインに所属することを示すために使用できます。</p>
+<p><code>'_</code> はデフォルトのクロックドメインを表す特別なクロックドメインです。これは複数のクロックが同じデフォルトのクロックドメインに所属することを示すために使用できます。</p>
 <pre><code class="language-veryl playground">module ModuleA (
-    // 全ての信号は暗黙のクロックドメインに所属
+    // 全ての信号はデフォルトのクロックドメインに所属
     i_clk   : input  '_ clock,
     i_clk_x2: input  '_ clock,
     i_dat   : input     logic,
@@ -4484,8 +4955,8 @@ module top {
 interface InterfaceA {}
 </code></pre>
 <h2 id="クロックドメインの推論"><a class="header" href="#クロックドメインの推論">クロックドメインの推論</a></h2>
-<p>クロックドメインアノテーションなしで宣言された変数は、ドメインを自動的に推論できます。ドメインは <code>assign</code> 文の右辺または <code>always_ff</code> ブロックのクロックから推論されます。</p>
-<p>ポート宣言は公開インターフェースであり明示的であるべきなので、推論が可能な場合でもポート宣言のクロックドメインアノテーションは省略できません。</p>
+<p>クロックドメインアノテーションなしで宣言された変数・<code>let</code> 宣言・インスタンスは、組み合わせ代入の右辺または <code>always_ff</code> ブロックのクロックからドメインが推論されます。何からも推論されない場合、ドメインはデフォルトのクロックドメインになります。<code>unsafe (cdc)</code> ブロック内の組み合わせ代入では、そこでクロックドメインの乗せ換えが宣言されているため、ドメインは推論されません。</p>
+<p>アノテーションのないポートと <code>'_</code> を付けた宣言は推論されず、デフォルトのクロックドメインに属します。ポート宣言は公開インターフェースなので、別のクロックドメインから駆動される出力ポートには明示的にアノテーションを付ける必要があります。</p>
 <pre><code class="language-veryl playground">module ModuleA (
     i_clk_a: input  'a clock,
     i_rst_a: input  'a reset,
@@ -4917,7 +5388,7 @@ always_comb {
 <li><code>if</code> / <code>case</code> 式</li>
 </ul>
 <p>同一の <code>var</code> に対する複数の代入で推論される型が一致しない場合、<a href="#type_inference_conflict">type_inference_conflict</a> として報告されます。サポートされていない式の場合は <a href="#type_inference_not_supported">type_inference_not_supported</a> が報告されます。いずれの場合も、明示的な型注釈を加えればエラーは解消されます。</p>
-<h2 id="ジェネリック引数の推論-1"><a class="header" href="#ジェネリック引数の推論-1">ジェネリック引数の推論</a></h2>
+<h2 id="generic-argument-inference"><a class="header" href="#generic-argument-inference">ジェネリック引数の推論</a></h2>
 <p>ジェネリック関数では、関数の引数からジェネリック引数を推論できる場合、<code>::&lt;&gt;</code> 後の実引数を省略できます。推論は各実引数の宣言型を用いてジェネリックパラメータを解決します。宣言型は変数、モジュールポート、パラメータのいずれのものでも構いません。</p>
 <pre><code class="language-veryl playground">module ModuleA {
     function FuncId::&lt;T: u32&gt; (
@@ -5023,6 +5494,7 @@ veryl_sample = {github = "veryl-lang/veryl_sample", version = "0.1.0", propertie
 <li><a href="#the-properties-section"><code>[properties]</code></a> — プロジェクトプロパティ</li>
 <li><a href="#the-dependencies-section"><code>[dependencies]</code></a> — ライブラリの依存関係</li>
 <li><a href="#the-components-section"><code>[[components]]</code></a> — 検証コンポーネントパッケージ</li>
+<li><a href="#the-exports-section"><code>[[exports]]</code></a> — Veryl からエクスポートされた型をインポートするパッケージ。</li>
 </ul>
 <h2 id="the-project-section"><a class="header" href="#the-project-section"><code>[project]</code> セクション</a></h2>
 <p><code>Veryl.toml</code> の最初のセクションは <code>[project]</code> です。<code>name</code> と <code>version</code> は必須です。</p>
@@ -5087,6 +5559,8 @@ ENABLE_DEBUG = false
 <p><code>[dependencies]</code> セクションはライブラリの依存関係です。詳細は<a href="#依存関係-1">こちら</a>。</p>
 <h2 id="the-components-section"><a class="header" href="#the-components-section"><code>[[components]]</code> エントリ</a></h2>
 <p><code>[[components]]</code> エントリは Rust で書かれた検証コンポーネントの cargo パッケージを登録します。詳細は<a href="#コンポーネントを書く">こちら</a>。</p>
+<h2 id="the-exports-section"><a class="header" href="#the-exports-section"><code>[[exports]]</code> エントリ</a></h2>
+<p><code>[[exports]]</code> エントリは、<a href="#export-attribute"><code>#[export]</code></a> を付けたパッケージとインターフェースをインポートする cargo パッケージを宣言します。利用可能な設定は<a href="#types-imported-from-veryl">こちら</a>です。</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="build"><a class="header" href="#build">Build</a></h1>
 <p><code>[build]</code> セクションはコード生成の設定です。</p>
@@ -5497,6 +5971,12 @@ four_state = true
 <li><code>"wasm"</code> – コミット済みのビルド済みバイナリ</li>
 </ul>
 <p>未設定の場合、<code>veryl test</code> は cargo が利用可能ならソースからビルドし、そうでなければコミット済みのビルド済み wasm にフォールバックします。</p>
+<h3 id="shared_modules-フィールド"><a class="header" href="#shared_modules-フィールド"><code>shared_modules</code> フィールド</a></h3>
+<p><code>shared_modules</code> フィールドは、ネイティブシミュレータでインスタンス間で 1 つのスケジュールとコンパイル済みコードを共有するモジュールを指定します。マルチコア設計のコアのように、多数インスタンス化される大きなモジュールに有効です。モジュールがインスタンスごとではなく 1 回だけコンパイルされるため、シミュレーションモデルのビルド時間とシミュレーションの実行時間がともに短縮されます。ただし、小さなデザインではインスタンスと親の間の境界のオーバーヘッドにより、かえってシミュレーションが遅くなることがあります。</p>
+<pre><code class="language-toml">[test]
+shared_modules = ["Core", "Tile"]
+</code></pre>
+<p>共有できないモジュールは、警告とともに通常のビルドにフォールバックします。リストされたモジュールを 2 回以上インスタンス化するテストがない場合も警告が報告されます。</p>
 <h2 id="testverilator-セクション"><a class="header" href="#testverilator-セクション"><code>[test.verilator]</code> セクション</a></h2>
 <p>このセクションはVerilatorによるテストの設定です。</p>
 <div class="table-wrapper">
@@ -5781,7 +6261,7 @@ veryl_sample_a = {github = "veryl-lang/veryl_sample", project = "veryl_sample", 
 veryl_sample_b = {github = "veryl-lang/veryl_sample", project = "veryl_sample", version = "0.1.0", properties = {DATA_WIDTH = 16}}
 </code></pre>
 <p>上の例では、<code>veryl_sample_a</code> と <code>veryl_sample_b</code> は別々のプロジェクトとして生成されます。</p>
-<h2 id="git-バックエンド"><a class="header" href="#git-バックエンド">Git バックエンド</a></h2>
+<h2 id="git-backend"><a class="header" href="#git-backend">Git バックエンド</a></h2>
 <p>Veryl は 2 つの異なるバックエンドを通して git ベースの依存を取得できます。</p>
 <ul>
 <li><code>gitoxide</code> — 純粋な Rust 実装の git。外部の <code>git</code> バイナリを必要としません。</li>
@@ -5833,7 +6313,7 @@ $ git push
 [INFO ]      Writing metadata ([path to project]/Veryl.pub)
 [INFO ]   Committing metadata ([path to project]/Veryl.pub)
 </code></pre>
-<h3 id="レジストリへの登録"><a class="header" href="#レジストリへの登録">レジストリへの登録</a></h3>
+<h3 id="registering-to-the-registry"><a class="header" href="#registering-to-the-registry">レジストリへの登録</a></h3>
 <p><a href="https://registry.veryl-lang.org">Veryl レジストリ</a>は公開されたプロジェクトの一覧を提供します。プロジェクトは <code>veryl register</code> で登録できます。</p>
 <pre><code>$ veryl register
 </code></pre>
@@ -5987,6 +6467,30 @@ target = {type = "directory", path = "target"}
 <h1 id="リンタ"><a class="header" href="#リンタ">リンタ</a></h1>
 <p><code>veryl check</code> あるいは <code>veryl build</code> でリントチェックができます。あるいは言語サーバはリアルタイムでのチェックを行います。</p>
 <p>全設定の説明は<a href="#lint">こちら</a>。</p>
+<h2 id="json-レポート"><a class="header" href="#json-レポート">JSON レポート</a></h2>
+<p><code>veryl check --format json</code> は、CI・エディタ・AI エージェント向けに、診断結果を機械可読なレポートとして標準出力に書き出します。</p>
+<pre><code class="language-console">$ veryl check --format json
+</code></pre>
+<pre><code class="language-text">{
+  "format_version": 1,
+  "success": false,
+  "error_count": 0,
+  "warning_count": 1,
+  "diagnostics": [
+    {
+      "code": "unused_variable",
+      "severity": "warning",
+      "message": "\"a\" is unused",
+      "path": "src/top.veryl",
+      "line": 2,
+      "column": 9,
+      "help": "add prefix `_` to unused variable name",
+      "url": "https://doc.veryl-lang.org/book/07_appendix/02_semantic_error.html#unused_variable"
+    }
+  ]
+}
+</code></pre>
+<p><code>code</code> は<a href="#セマンティックエラー">セマンティックエラー</a>に記載された名前で、<code>path</code> はプロジェクトルートからの相対パスです。診断結果は、報告されたジェネリックインスタンスのインスタンス化箇所などの <code>related</code> な診断結果を持つこともあります。<code>--format-version</code> はレポート形式のバージョンを指定します。現在は <code>1</code> のみサポートされています。</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="シミュレータ"><a class="header" href="#シミュレータ">シミュレータ</a></h1>
 <p>テストは <code>veryl test</code> で実行することができます。</p>
@@ -6005,6 +6509,7 @@ target = {type = "directory", path = "target"}
 </table>
 </div>
 <p><code>cc</code> バックエンドは <code>cc</code> (通常は <code>gcc</code> または <code>clang</code>) が <code>PATH</code> に存在することを要求します。<code>cc</code> が無い場合や、特定の構文がまだ <code>cc</code> エミッタで対応されていない場合は、その部分について Cranelift へ透過的にフォールバックします。<code>veryl test --backend-validate</code> を使うと <code>cc</code> バックエンドを Cranelift と並行実行し、差異があれば中断します。</p>
+<p><code>cc</code> バックエンドはコンパイル済みコードを Veryl のキャッシュディレクトリ（例：Linux では <code>~/.cache/veryl/aot_c</code>）にキャッシュするため、変更のない設計の次回実行ではコンパイルが省略されます。7 日間使われなかったキャッシュエントリは自動的に削除されます。保持期間は環境変数 <code>VERYL_AOT_C_RETAIN_DAYS</code> で変更でき、<code>0</code> ではすべてのエントリを保持します。</p>
 <p>SystemVerilogテストとcocotbテストでは、外部のRTLシミュレータが必要です。サポートされているシミュレータは以下の通りです。</p>
 <ul>
 <li><a href="https://www.veripool.org/verilator/">Verilator</a></li>
@@ -6014,7 +6519,7 @@ target = {type = "directory", path = "target"}
 </ul>
 <p>Verilatorはデフォルトのシミュレータです。<code>Veryl.toml</code>やコマンドラインオプションでシミュレータが指定されていない場合に使用されます。</p>
 <p>全設定の説明は<a href="#test">こちら</a>。</p>
-<h2 id="json-レポート"><a class="header" href="#json-レポート">JSON レポート</a></h2>
+<h2 id="json-レポート-1"><a class="header" href="#json-レポート-1">JSON レポート</a></h2>
 <p><code>veryl test --format json</code> は、人間向けのサマリの代わりに、テスト結果の機械可読なレポートを標準出力に書き出します。CI やその他のツールから結果を利用するのに便利です。</p>
 <pre><code class="language-console">$ veryl test --format json
 </code></pre>
@@ -6433,7 +6938,7 @@ power:
 </table>
 </div>
 <p><code>--dump-*</code> フラグが何も指定されない場合、面積／タイミング／電力の3つすべてがダンプされます。</p>
-<h2 id="json-レポート-1"><a class="header" href="#json-レポート-1">JSON レポート</a></h2>
+<h2 id="json-レポート-2"><a class="header" href="#json-レポート-2">JSON レポート</a></h2>
 <p><code>--format json</code> は、人間向けのサマリの代わりに、機械可読なレポートを標準出力に書き出します。</p>
 <pre><code class="language-console">$ veryl synth --format json
 </code></pre>
@@ -7682,6 +8187,8 @@ Veryl: Start { DescriptionGroup };
 <p>このエラーは、名前付きの識別子が必要な位置で匿名識別子（<code>_</code>）が使われた場合に報告されます。</p>
 <h3 id="call_non_function"><a class="header" href="#call_non_function">call_non_function</a></h3>
 <p>このエラーは、関数でないシンボルを関数として呼び出した場合に報告されます。呼び出しを削除するか、実際の関数シンボルに置き換えてください。</p>
+<h3 id="clock_reset_union_member"><a class="header" href="#clock_reset_union_member">clock_reset_union_member</a></h3>
+<p>このエラーは、union のメンバーがクロック/リセット型であるか、クロック/リセットのメンバーを持つ構造体である場合に報告されます。union の他のメンバーによって、クロック/リセットが別の型の値として再解釈される可能性があるためです。クロック/リセットを union の外に移動してください。</p>
 <h3 id="combinational_loop"><a class="header" href="#combinational_loop">combinational_loop</a></h3>
 <p>このエラーは、シーケンシャル要素を介さず、信号の値が純粋な組み合わせ論理を通じて自分自身に依存している場合に報告されます。ループは <code>assign</code> 宣言、<code>always_comb</code> ブロック、関数呼び出し、またはインスタンス化されたモジュールやインターフェースによって形成され得ます。少なくとも 1 つのパス上にレジスタ (<code>always_ff</code>) を挿入するか、依存関係の連鎖が終了するように設計を再構成してループを解消してください。</p>
 <h3 id="combinational_loop_position_overflow"><a class="header" href="#combinational_loop_position_overflow">combinational_loop_position_overflow</a></h3>
@@ -7709,7 +8216,7 @@ Veryl: Start { DescriptionGroup };
 <h3 id="generic_inference_failed"><a class="header" href="#generic_inference_failed">generic_inference_failed</a></h3>
 <p>このエラーは、関数呼び出しのジェネリック実引数が省略されているものの、コンパイラが実引数からそれらを推論できない場合に報告されます。<code>::&lt;&gt;</code> により明示的にジェネリック引数を与えるか、変数、ポート、パラメータの宣言から幅を決定できる実引数を渡してください。</p>
 <h3 id="implicit_clock_conversion"><a class="header" href="#implicit_clock_conversion">implicit_clock_conversion</a></h3>
-<p>このエラーは、clock/reset 型でない値が clock/reset ポートに接続された場合、またはその逆の場合に報告されます。clock 性・reset 性は宣言でのみ与えられるため、その値を親側で clock/reset 型の信号に束縛し（例: <code>let g: '_ clock = expr;</code>）、その信号を接続してください。</p>
+<p>このエラーは、clock/reset 型でない値が clock/reset ポートに接続された場合、またはその逆の場合に報告されます。clock 性・reset 性は宣言でのみ与えられるため、その値を親側で clock/reset 型の信号に束縛し（例: <code>let g: '_ clock = expr;</code>）、その信号を接続してください。clock/reset のメンバーを持つ構造体のポートは同じ構造体型の値しか受け付けないため、他の型の値は明示的にその構造体型へキャストしてください。</p>
 <h3 id="include_failure"><a class="header" href="#include_failure">include_failure</a></h3>
 <p>このエラーは、<code>include</code> 宣言が参照するファイルを読み込めない場合に報告されます。パスとファイルパーミッションを確認してください。</p>
 <h3 id="incompat_proto"><a class="header" href="#incompat_proto">incompat_proto</a></h3>
@@ -7736,6 +8243,8 @@ Veryl: Start { DescriptionGroup };
 <p>このエラーは、embed 識別子の参照が <code>(way: inline / lang: sv)</code> 以外の embed ブロックに現れた場合に報告されます。</p>
 <h3 id="invalid_enum_variant"><a class="header" href="#invalid_enum_variant">invalid_enum_variant</a></h3>
 <p>このエラーは、enum バリアントの値がその enum に指定されたエンコーディング（one-hot、gray など）と一致しない場合に報告されます。</p>
+<h3 id="invalid_export"><a class="header" href="#invalid_export">invalid_export</a></h3>
+<p>このエラーは、<a href="#export-attribute"><code>export</code></a> アトリビュートがパッケージやインターフェース以外に付けられた場合、またはエクスポートの条件を満たさない場合に報告されます。</p>
 <h3 id="invalid_factor"><a class="header" href="#invalid_factor">invalid_factor</a></h3>
 <p>このエラーは、値ではないシンボル（例：モジュール名）が式の因子として使われた場合に報告されます。また、リセット値リテラル (<code>reset_active</code> / <code>reset_inactive</code>) が極性を決定できない場所で使われた場合にも報告されます。</p>
 <h3 id="invalid_for_range"><a class="header" href="#invalid_for_range">invalid_for_range</a></h3>
@@ -7775,7 +8284,7 @@ Veryl: Start { DescriptionGroup };
 <h3 id="invalid_statement"><a class="header" href="#invalid_statement">invalid_statement</a></h3>
 <p>このエラーは、文がそれを許可していない位置に書かれた場合（例：関数外の <code>return</code>）に報告されます。文を削除するか、適切な位置に移動してください。</p>
 <h3 id="invalid_tb_usage"><a class="header" href="#invalid_tb_usage">invalid_tb_usage</a></h3>
-<p>このエラーは、<code>$tb::*</code> または <code>$comp::*</code> のコンポーネントが <code>#[test]</code> モジュールの外で使われた場合に報告されます。テストモジュール内に移動してください。</p>
+<p>このエラーは、<code>$tb::*</code> または <code>$comp::*</code> のコンポーネントが <code>#[test]</code> モジュールの外で使われた場合に報告されます。テストモジュール内に移動してください。また、<code>$comp::*</code> のコンポーネントや <code>$tb::runtime_args</code> のメソッドが <code>initial</code> ブロックまたは <code>final</code> ブロックの外で呼ばれた場合にも報告されます。</p>
 <h3 id="invalid_test"><a class="header" href="#invalid_test">invalid_test</a></h3>
 <p>このエラーは、<code>#[test]</code> 宣言が不正な形をしている場合に報告されます。</p>
 <h3 id="invalid_type_declaration"><a class="header" href="#invalid_type_declaration">invalid_type_declaration</a></h3>
@@ -7799,7 +8308,7 @@ Veryl: Start { DescriptionGroup };
 <h3 id="mismatch_generics_arity"><a class="header" href="#mismatch_generics_arity">mismatch_generics_arity</a></h3>
 <p>このエラーは、呼び出し時のジェネリック引数の個数が宣言と一致しない場合に報告されます。</p>
 <h3 id="mismatch_type"><a class="header" href="#mismatch_type">mismatch_type</a></h3>
-<p>このエラーは、ある値が別の型を要求する位置で使われた場合に報告されます。代入の型不一致や、関数引数の型不一致などが含まれます。</p>
+<p>このエラーは、ある値が別の型を要求する位置で使われた場合に報告されます。代入の型不一致や、関数引数の型不一致などが含まれます。enum 変数は同じ enum 型の値しか受け付けないため、enum でない値や別の enum 型の値を代入した場合もこのエラーが報告されます。意図したものであれば、明示的なキャスト（例：<code>x as EnumA</code>）を使ってください。</p>
 <h3 id="missing_clock_domain"><a class="header" href="#missing_clock_domain">missing_clock_domain</a></h3>
 <p>このエラーは、モジュールが複数のクロックを持つのに、ポートにクロックドメインアノテーションが付いていない場合に報告されます。アノテーションを追加してください。</p>
 <h3 id="missing_clock_signal"><a class="header" href="#missing_clock_signal">missing_clock_signal</a></h3>
@@ -7816,6 +8325,8 @@ Veryl: Start { DescriptionGroup };
 <p>このエラーは、<code>$tb::*</code> のテストベンチコンポーネントが必要なポート（例：<code>$tb::reset_gen</code> の <code>clk</code> ポート）を接続せずにインスタンス化された場合に報告されます。インスタンス化時に必要なポート接続を追加してください。</p>
 <h3 id="missing_tri"><a class="header" href="#missing_tri">missing_tri</a></h3>
 <p>このエラーは、<code>inout</code> ポートが <code>tri</code> 型修飾子なしで宣言された場合に報告されます。<code>tri</code> 修飾子を追加してください。</p>
+<h3 id="mixed_clock_reset_struct_member"><a class="header" href="#mixed_clock_reset_struct_member">mixed_clock_reset_struct_member</a></h3>
+<p>このエラーは、クロック/リセットのメンバーを持つ構造体（ネストした構造体を含む）が、他の型や別の種類のクロック/リセットのメンバー（例：<code>clock</code> と <code>clock_posedge</code>）を持つ場合に報告されます。同じ種類で幅の異なるメンバーは許されます。すべてのメンバーを同じ種類のクロック/リセットにするか、他のメンバーを構造体の外に移動してください。</p>
 <h3 id="mixed_function_argument"><a class="header" href="#mixed_function_argument">mixed_function_argument</a></h3>
 <p>このエラーは、同じ関数呼び出しの中で位置引数と名前付き引数が混在している場合に報告されます。どちらか一方に統一してください。</p>
 <h3 id="multiple_assignment"><a class="header" href="#multiple_assignment">multiple_assignment</a></h3>
@@ -7969,7 +8480,7 @@ Veryl: Start { DescriptionGroup };
         <script src="searcher-09f2665d.js"></script>
 
         <script src="clipboard-1626706a.min.js"></script>
-        <script src="highlight-c1a32737.js"></script>
+        <script src="highlight-b53b4fa1.js"></script>
         <script src="book-45fd71ce.js"></script>
 
         <!-- Custom JS scripts -->
