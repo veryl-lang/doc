@@ -6,6 +6,9 @@ All public modules, interfaces and packages will be listed in it. (See [Visibili
 If you want to add a detailed description, you can add documentation comment.
 In the documentation comment, [Markdown](https://www.markdownguide.org) syntax can be used.
 
+Documentation comments support two types of syntax: triple-slash (`///`) and double-asterisk (`/** */`).
+Multi-line comments using double-asterisk can optionally be preceded by an additional asterisk.
+
 The following formats are supported too.
 
 * Waveform description based on [WaveDrom](https://wavedrom.com)
@@ -43,6 +46,32 @@ pub module ModuleA #(
     i_rst : input  reset        , /// Reset
     i_data: input  logic<ParamA>, /// Data input
     o_data: output logic<ParamA>, /// Data output
+) {
+    assign o_data = 0;
+}
+```
+
+Or, using the alternative syntax:
+
+```veryl,playground
+/**
+The detailed description of ModuleA
+
+ * list item0
+ * list item1
+
+*/
+pub module ModuleA #(
+    /**
+     * Data width
+     */
+    param ParamA: u32 = 1,
+    const ParamB: u32 = 1,
+) (
+    i_clk : input  clock        , /** Clock */
+    i_rst : input  reset        , /** Reset */
+    i_data: input  logic<ParamA>, /** Data input */
+    o_data: output logic<ParamA>, /** Data output */
 ) {
     assign o_data = 0;
 }
