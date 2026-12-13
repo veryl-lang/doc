@@ -19665,6 +19665,19 @@ msgstr ""
 "に実装を調整してください。"
 
 #: src/07_appendix/02_semantic_error.md:135
+msgid "incompatible_assignment"
+msgstr "incompatible_assignment"
+
+#: src/07_appendix/02_semantic_error.md:137
+msgid ""
+"This error is reported when an assignment or port connection uses incompatible "
+"types. To connect an unpacked array to a packed port, concatenate its elements "
+"explicitly."
+msgstr ""
+"代入やポート接続で型に互換性がない場合のエラーです。"
+"unpacked 配列を packed ポートに接続するには、要素を明示的に連結してください。"
+
+#: src/07_appendix/02_semantic_error.md:141
 msgid "infinite_recursion"
 msgstr "infinite_recursion"
 
@@ -20933,15 +20946,17 @@ msgid ""
 msgstr ""
 "この警告は、ビット選択や範囲選択が無効（範囲外など）な場合に報告されます。"
 
-#: src/07_appendix/02_semantic_error.md:665
+#: src/07_appendix/02_semantic_error.md:671
 msgid "mismatch_assignment"
 msgstr "mismatch_assignment"
 
-#: src/07_appendix/02_semantic_error.md:667
+#: src/07_appendix/02_semantic_error.md:673
 msgid ""
-"This warning is reported when the source and destination types of an "
-"assignment do not match."
-msgstr "この警告は、代入の元と先の型が一致しない場合に報告されます。"
+"This warning is reported for implicit conversions that can lose information. "
+"For example, assigning `logic` to `bit` converts `X` and `Z` to zero."
+msgstr ""
+"暗黙の型変換で情報が失われる可能性がある場合の警告です。"
+"例えば、`logic` を `bit` に代入すると `X` と `Z` は 0 になります。"
 
 #: src/07_appendix/02_semantic_error.md:670
 msgid "mismatch_function_arg"

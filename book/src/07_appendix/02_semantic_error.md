@@ -132,6 +132,12 @@ This error is reported when a module / interface / package marked `for {proto}` 
 not satisfy the prototype's contract. Adjust the implementation so that it matches the
 prototype.
 
+### incompatible_assignment
+
+This error is reported when an assignment or port connection uses incompatible
+types. To connect an unpacked array to a packed port, concatenate its elements
+explicitly.
+
 ### infinite_recursion
 
 This error is reported when a module instantiates itself, directly or transitively,
@@ -664,8 +670,8 @@ This warning is reported when a bit / range select is invalid (e.g. out of bound
 
 ### mismatch_assignment
 
-This warning is reported when the source and destination types of an assignment do not
-match.
+This warning is reported for implicit conversions that can lose information.
+For example, assigning `logic` to `bit` converts `X` and `Z` to zero.
 
 ### mismatch_function_arg
 
