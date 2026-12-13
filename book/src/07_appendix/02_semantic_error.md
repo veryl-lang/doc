@@ -143,9 +143,18 @@ Use the same array type on both sides, or concatenate the elements explicitly.
 For example, `{arr[3], arr[2], arr[1], arr[0]}` places `arr[0]` in the least
 significant eight bits of the packed port.
 
+When assigning one unpacked array to another, the element types must be equivalent.
+For example, a `bit[2]` output cannot drive a `logic[2]` signal directly.
+To convert the elements individually, connect the output to a `bit[2]` signal
+and assign each element to its destination.
+
 An array of instances can receive one element per instance. If `Leaf` declares
 `p: input logic<8>`, then `inst u: Leaf [4] (p: arr);` connects each `arr[i]`
 to port `p` of instance `u[i]`.
+
+For a packed signal connected to the same four instances, use 8 bits to
+broadcast one value or 32 bits to supply four separate values. Other widths
+cause an error.
 
 ### infinite_recursion
 

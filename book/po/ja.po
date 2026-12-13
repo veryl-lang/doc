@@ -19692,6 +19692,18 @@ msgstr ""
 
 #: src/07_appendix/02_semantic_error.md:146
 msgid ""
+"When assigning one unpacked array to another, the element types must be "
+"equivalent. For example, a `bit[2]` output cannot drive a `logic[2]` signal "
+"directly. To convert the elements individually, connect the output to a "
+"`bit[2]` signal and assign each element to its destination."
+msgstr ""
+"異なる unpacked 配列間で代入するには、要素の型が同値である必要があります。例"
+"えば、`bit[2]` の出力を `logic[2]` の信号に直接接続することはできません。要素"
+"ごとに変換するには、出力をいったん `bit[2]` の信号に接続し、各要素を個別に代"
+"入してください。"
+
+#: src/07_appendix/02_semantic_error.md:151
+msgid ""
 "An array of instances can receive one element per instance. If `Leaf` declares "
 "`p: input logic<8>`, then `inst u: Leaf [4] (p: arr);` connects each `arr[i]` "
 "to port `p` of instance `u[i]`."
@@ -19700,7 +19712,17 @@ msgstr ""
 "`Leaf` が `p: input logic<8>` を宣言している場合、`inst u: Leaf [4] (p: arr);` "
 "と書くと、各 `arr[i]` がインスタンス `u[i]` のポート `p` に接続されます。"
 
-#: src/07_appendix/02_semantic_error.md:150
+#: src/07_appendix/02_semantic_error.md:155
+msgid ""
+"For a packed signal connected to the same four instances, use 8 bits to "
+"broadcast one value or 32 bits to supply four separate values. Other widths "
+"cause an error."
+msgstr ""
+"同じ 4 インスタンスに packed 信号を接続する場合、全インスタンスに同じ値を渡す"
+"には 8 ビット、個別の値を渡すには 32 ビットの信号を使います。それ以外の幅はエ"
+"ラーになります。"
+
+#: src/07_appendix/02_semantic_error.md:159
 msgid "infinite_recursion"
 msgstr "infinite_recursion"
 
@@ -20969,11 +20991,11 @@ msgid ""
 msgstr ""
 "この警告は、ビット選択や範囲選択が無効（範囲外など）な場合に報告されます。"
 
-#: src/07_appendix/02_semantic_error.md:680
+#: src/07_appendix/02_semantic_error.md:689
 msgid "mismatch_assignment"
 msgstr "mismatch_assignment"
 
-#: src/07_appendix/02_semantic_error.md:682
+#: src/07_appendix/02_semantic_error.md:691
 msgid ""
 "This warning is reported for implicit conversions such as a change in bit "
 "width or a conversion from a 4-state type to a 2-state type. For example, "
@@ -20987,7 +21009,7 @@ msgstr ""
 "こともあります。出力ポートでは、子モジュールのポートから親モジュールの信号へ"
 "値が渡ります。"
 
-#: src/07_appendix/02_semantic_error.md:688
+#: src/07_appendix/02_semantic_error.md:697
 msgid ""
 "Check the types and widths on both sides and make the conversion explicit "
 "where possible. This warning allows `veryl build` to generate SystemVerilog. "
