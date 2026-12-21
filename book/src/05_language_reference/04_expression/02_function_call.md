@@ -8,7 +8,9 @@ package PackageA {
     function FunctionA (
         a: input logic,
         b: input logic,
-    ) {}
+    ) -> logic {
+        return a & b;
+    }
 }
 
 module ModuleA {
@@ -60,7 +62,9 @@ module ModuleA {
         b: input logic,
         c: input logic,
         d: input logic,
-    ) {}
+    ) -> logic {
+        return a & b & c & d;
+    }
 
     let _a: logic = FunctionA(
         a: 1,

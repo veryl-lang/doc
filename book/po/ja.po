@@ -3027,11 +3027,11 @@ msgstr ""
 "関数は `function_name(argument)` の形式で呼び出すことができます。`$clog2` の"
 "ような SystemVerilog のシステム関数も使えます。"
 
-#: src/05_language_reference/04_expression/02_function_call.md:20
+#: src/05_language_reference/04_expression/02_function_call.md:22
 msgid "System Function"
 msgstr "システム関数"
 
-#: src/05_language_reference/04_expression/02_function_call.md:22
+#: src/05_language_reference/04_expression/02_function_call.md:24
 msgid ""
 "The following system tasks and functions of SystemVerilog (IEEE Std "
 "1800-2023 Clause 20 and 21) can be used, and they are emitted to "
@@ -3045,107 +3045,107 @@ msgstr ""
 "ブテスト](../13_integrated_test.md#native-test)用に `$assert` と `"
 "$assert_continue` も使用できます。"
 
-#: src/05_language_reference/04_expression/02_function_call.md:26
+#: src/05_language_reference/04_expression/02_function_call.md:28
 msgid "Category"
 msgstr "分類"
 
-#: src/05_language_reference/04_expression/02_function_call.md:26
+#: src/05_language_reference/04_expression/02_function_call.md:28
 msgid "Functions"
 msgstr "関数"
 
-#: src/05_language_reference/04_expression/02_function_call.md:28
+#: src/05_language_reference/04_expression/02_function_call.md:30
 msgid "Simulation control system tasks"
 msgstr "シミュレーション制御"
 
-#: src/05_language_reference/04_expression/02_function_call.md:29
+#: src/05_language_reference/04_expression/02_function_call.md:31
 msgid "Simulation time system functions"
 msgstr "シミュレーション時間"
 
-#: src/05_language_reference/04_expression/02_function_call.md:30
+#: src/05_language_reference/04_expression/02_function_call.md:32
 msgid "Timescale system tasks and system functions"
 msgstr "タイムスケール"
 
-#: src/05_language_reference/04_expression/02_function_call.md:31
+#: src/05_language_reference/04_expression/02_function_call.md:33
 msgid "Conversion functions"
 msgstr "変換"
 
-#: src/05_language_reference/04_expression/02_function_call.md:32
+#: src/05_language_reference/04_expression/02_function_call.md:34
 msgid "Data query functions"
 msgstr "データ問い合わせ"
 
-#: src/05_language_reference/04_expression/02_function_call.md:33
+#: src/05_language_reference/04_expression/02_function_call.md:35
 msgid "Array query functions"
 msgstr "配列問い合わせ"
 
-#: src/05_language_reference/04_expression/02_function_call.md:34
+#: src/05_language_reference/04_expression/02_function_call.md:36
 msgid "Math functions"
 msgstr "数学関数"
 
-#: src/05_language_reference/04_expression/02_function_call.md:35
+#: src/05_language_reference/04_expression/02_function_call.md:37
 msgid "Bit vector system functions"
 msgstr "ビットベクタ"
 
-#: src/05_language_reference/04_expression/02_function_call.md:36
+#: src/05_language_reference/04_expression/02_function_call.md:38
 msgid "Severity system tasks"
 msgstr "重大度"
 
-#: src/05_language_reference/04_expression/02_function_call.md:37
+#: src/05_language_reference/04_expression/02_function_call.md:39
 msgid "Assertion control system tasks"
 msgstr "アサーション制御"
 
-#: src/05_language_reference/04_expression/02_function_call.md:38
+#: src/05_language_reference/04_expression/02_function_call.md:40
 msgid "Sampled value system functions"
 msgstr "サンプル値"
 
-#: src/05_language_reference/04_expression/02_function_call.md:39
+#: src/05_language_reference/04_expression/02_function_call.md:41
 msgid "Built-in coverage access system functions"
 msgstr "組み込みカバレッジアクセス"
 
-#: src/05_language_reference/04_expression/02_function_call.md:40
+#: src/05_language_reference/04_expression/02_function_call.md:42
 msgid "Predefined coverage system tasks and system functions"
 msgstr "定義済みカバレッジ"
 
-#: src/05_language_reference/04_expression/02_function_call.md:41
+#: src/05_language_reference/04_expression/02_function_call.md:43
 msgid "Probabilistic distribution functions"
 msgstr "確率分布"
 
-#: src/05_language_reference/04_expression/02_function_call.md:42
+#: src/05_language_reference/04_expression/02_function_call.md:44
 msgid "Stochastic analysis tasks and functions"
 msgstr "確率的解析"
 
-#: src/05_language_reference/04_expression/02_function_call.md:43
+#: src/05_language_reference/04_expression/02_function_call.md:45
 msgid "Programmable logic array modeling system tasks"
 msgstr "PLA モデリング"
 
-#: src/05_language_reference/04_expression/02_function_call.md:44
+#: src/05_language_reference/04_expression/02_function_call.md:46
 msgid "Miscellaneous tasks and functions"
 msgstr "その他"
 
-#: src/05_language_reference/04_expression/02_function_call.md:45
+#: src/05_language_reference/04_expression/02_function_call.md:47
 msgid "Input/output system tasks and system functions"
 msgstr "入出力"
 
-#: src/05_language_reference/04_expression/02_function_call.md:46
+#: src/05_language_reference/04_expression/02_function_call.md:48
 msgid "Loading memory array data from a file"
 msgstr "ファイルからのメモリ配列データの読み込み"
 
-#: src/05_language_reference/04_expression/02_function_call.md:47
+#: src/05_language_reference/04_expression/02_function_call.md:49
 msgid "Writing memory array data to a file"
 msgstr "ファイルへのメモリ配列データの書き出し"
 
-#: src/05_language_reference/04_expression/02_function_call.md:48
+#: src/05_language_reference/04_expression/02_function_call.md:50
 msgid "Command line input"
 msgstr "コマンドライン入力"
 
-#: src/05_language_reference/04_expression/02_function_call.md:49
+#: src/05_language_reference/04_expression/02_function_call.md:51
 msgid "Value change dump (VCD) files"
 msgstr "VCD ファイル"
 
-#: src/05_language_reference/04_expression/02_function_call.md:51
+#: src/05_language_reference/04_expression/02_function_call.md:53
 msgid "Named Argument"
 msgstr "名前付き引数"
 
-#: src/05_language_reference/04_expression/02_function_call.md:53
+#: src/05_language_reference/04_expression/02_function_call.md:55
 msgid ""
 "If a function has many arguments, function call with named arguments is "
 "useful. Named arguments can't be used with positional arguments at the same "
@@ -3154,7 +3154,7 @@ msgstr ""
 "多くの引数を持つ関数では、名前付き引数による関数呼び出しが便利です。名前付き"
 "引数と位置引数を混在させることはできません。"
 
-#: src/05_language_reference/04_expression/02_function_call.md:56
+#: src/05_language_reference/04_expression/02_function_call.md:58
 msgid ""
 "```veryl,playground\n"
 "module ModuleA {\n"
@@ -3163,7 +3163,9 @@ msgid ""
 "        b: input logic,\n"
 "        c: input logic,\n"
 "        d: input logic,\n"
-"    ) {}\n"
+"    ) -> logic {\n"
+"        return a & b & c & d;\n"
+"    }\n"
 "\n"
 "    let _a: logic = FunctionA(\n"
 "        a: 1,\n"
@@ -3189,7 +3191,9 @@ msgstr ""
 "        b: input logic,\n"
 "        c: input logic,\n"
 "        d: input logic,\n"
-"    ) {}\n"
+"    ) -> logic {\n"
+"        return a & b & c & d;\n"
+"    }\n"
 "\n"
 "    let _a: logic = FunctionA(\n"
 "        a: 1,\n"
