@@ -134,7 +134,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-0e3a0446.js";
+            window.path_to_searchindex_js = "searchindex-5fbbb133.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-dc67cae0.js"></script>
@@ -1825,7 +1825,9 @@ module ModuleB (
     function FunctionA (
         a: input logic,
         b: input logic,
-    ) {}
+    ) -&gt; logic {
+        return a &amp; b;
+    }
 }
 
 module ModuleA {
@@ -1874,7 +1876,9 @@ module ModuleA {
         b: input logic,
         c: input logic,
         d: input logic,
-    ) {}
+    ) -&gt; logic {
+        return a &amp; b &amp; c &amp; d;
+    }
 
     let _a: logic = FunctionA(
         a: 1,

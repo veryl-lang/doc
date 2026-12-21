@@ -134,7 +134,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "searchindex-4aee3b4c.js";
+            window.path_to_searchindex_js = "searchindex-399524ea.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-29f14ec0.js"></script>
@@ -1931,7 +1931,9 @@ System function of SystemVerilog like <code>$clog2</code> can be used too.</p>
     function FunctionA (
         a: input logic,
         b: input logic,
-    ) {}
+    ) -&gt; logic {
+        return a &amp; b;
+    }
 }
 
 module ModuleA {
@@ -1983,7 +1985,9 @@ Named arguments can’t be used with positional arguments at the same time.</p>
         b: input logic,
         c: input logic,
         d: input logic,
-    ) {}
+    ) -&gt; logic {
+        return a &amp; b &amp; c &amp; d;
+    }
 
     let _a: logic = FunctionA(
         a: 1,
