@@ -133,7 +133,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-5fbbb133.js";
+            window.path_to_searchindex_js = "../searchindex-6661cd25.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-dc67cae0.js"></script>
@@ -275,6 +275,7 @@
                         <h1 id="ドキュメンテーション"><a class="header" href="#ドキュメンテーション">ドキュメンテーション</a></h1>
 <p>プロジェクトのドキュメントは <code>veryl doc</code> コマンドで生成することができます。全てのパブリックなモジュールとインターフェース、パッケージがリストアップされます。（参照 <a href="../05_language_reference/11_visibility.html">可視性</a>）</p>
 <p>詳細な説明を書きたい場合はドキュメンテーションコメントを追加することもできます。ドキュメンテーションコメントでは<a href="https://www.markdownguide.org">マークダウン</a>記法を使えます。</p>
+<p>Documentation comments support two types of syntax: triple-slash (<code>///</code>) and double-asterisk (<code>/** */</code>). Multi-line comments using double-asterisk can optionally be preceded by an additional asterisk.</p>
 <p>以下のフォーマットもサポートされています。</p>
 <ul>
 <li><a href="https://wavedrom.com">WaveDrom</a>による波形記述</li>
@@ -310,6 +311,29 @@ pub module ModuleA #(
     i_rst : input  reset        , /// リセット
     i_data: input  logic&lt;ParamA&gt;, /// データ入力
     o_data: output logic&lt;ParamA&gt;, /// データ出力
+) {
+    assign o_data = 0;
+}
+</code></pre>
+<p>Or, using the alternative syntax:</p>
+<pre><code class="language-veryl playground">/**
+The detailed description of ModuleA
+
+ * list item0
+ * list item1
+
+*/
+pub module ModuleA #(
+    /**
+     * Data width
+     */
+    param ParamA: u32 = 1,
+    const ParamB: u32 = 1,
+) (
+    i_clk : input  clock        , /** Clock */
+    i_rst : input  reset        , /** Reset */
+    i_data: input  logic&lt;ParamA&gt;, /** Data input */
+    o_data: output logic&lt;ParamA&gt;, /** Data output */
 ) {
     assign o_data = 0;
 }

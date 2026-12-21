@@ -133,7 +133,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-399524ea.js";
+            window.path_to_searchindex_js = "../searchindex-9ab99d2b.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-29f14ec0.js"></script>
@@ -277,6 +277,8 @@
 All public modules, interfaces and packages will be listed in it. (See <a href="../05_language_reference/11_visibility.html">Visibility</a> )</p>
 <p>If you want to add a detailed description, you can add documentation comment.
 In the documentation comment, <a href="https://www.markdownguide.org">Markdown</a> syntax can be used.</p>
+<p>Documentation comments support two types of syntax: triple-slash (<code>///</code>) and double-asterisk (<code>/** */</code>).
+Multi-line comments using double-asterisk can optionally be preceded by an additional asterisk.</p>
 <p>The following formats are supported too.</p>
 <ul>
 <li>Waveform description based on <a href="https://wavedrom.com">WaveDrom</a></li>
@@ -312,6 +314,29 @@ pub module ModuleA #(
     i_rst : input  reset        , /// Reset
     i_data: input  logic&lt;ParamA&gt;, /// Data input
     o_data: output logic&lt;ParamA&gt;, /// Data output
+) {
+    assign o_data = 0;
+}
+</code></pre>
+<p>Or, using the alternative syntax:</p>
+<pre><code class="language-veryl playground">/**
+The detailed description of ModuleA
+
+ * list item0
+ * list item1
+
+*/
+pub module ModuleA #(
+    /**
+     * Data width
+     */
+    param ParamA: u32 = 1,
+    const ParamB: u32 = 1,
+) (
+    i_clk : input  clock        , /** Clock */
+    i_rst : input  reset        , /** Reset */
+    i_data: input  logic&lt;ParamA&gt;, /** Data input */
+    o_data: output logic&lt;ParamA&gt;, /** Data output */
 ) {
     assign o_data = 0;
 }
